@@ -81,7 +81,7 @@ Collected from open issues of `AlexModGuy/Ice_and_Fire` (sorted by reactions and
 - Charges (dragon fire, hydra breath, pixie, bubbles) keep their own `xPower/yPower/zPower` fields:
   `AbstractHurtingProjectile` lost them in 1.20.5, their tick never used the vanilla acceleration.
 
-## Next release (2026-12-02, every version, Fabric): villagers never became scribes
+## 2.1.13-beta.17 (2026-12-02, every version, Fabric): villagers never became scribes
 
 - CurseForge report 2026-12-01 (1.21.11): villagers did not take the Scribe profession (`iceandfire:scribe`) from the
   Bestiary Lectern. On Fabric the POI type was registered without its block states: vanilla maps block states to POI
@@ -94,6 +94,8 @@ Collected from open issues of `AlexModGuy/Ice_and_Fire` (sorted by reactions and
 - Test: self-test check "bestiary lectern is the scribe's job site" (the lectern's POI, the job site tag, the profession
   accepts it). Before the fix (1.21.11 Fabric): FAIL `no POI`, 83/84. After: all five versions × both loaders pass with 0
   failed (1.21.1 81 on Fabric and 82 on NeoForge, 1.21.11, 26.1.2 and 26.2 84, 26.3 85 checks).
+- Released as 2.1.13-beta.17 on every version: GitHub pre-releases `v2.1.13-beta.17+<mc>`, CurseForge files (Fabric/NeoForge) 1.21.1 9965734/9965735; 1.21.11 9965736/9965737; 26.1.2 9965738/9965739; 26.2 9965741/9965744; 26.3 9965747/9965748.
+- CI of the release commits: three first runs failed on things unrelated to the fix and passed on a rerun: Maven could not resolve Rampart's build classpath (1.21.11); "myrmex queen stays in her hive under a water entrance" saw hives 3 -> 4 with the queen in her own hive (1.21.1 Fabric; likely the hiveless queen of the check before digging a nest, a race in the test); the 26.3 bug hunt stalled 10 min in `Fuzz.forceArea` waiting for a chunk with no worldgen worker left (the same run passed locally).
 
 ## 2.1.13-beta.16 (2026-11-28, 1.21.1 only): lightning dragon charge crash
 
