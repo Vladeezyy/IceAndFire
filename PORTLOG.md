@@ -344,3 +344,17 @@ Before the fix (26.1.2 NeoForge): the server worm did not move at all; with only
 Not checked / open:
 - Resolved 2026-11-15: the slow death worm on 26.3 (30.5 blocks) was the sand float motion packets (Cause 3 / Fix 3 above). The yellow swirls and the effect icon were the Strength effect from the tame dragon's roar, intended.
 - One "moved too quickly" line for the player itself in each run comes from the test teleporting the player 400-650 blocks back to the start after the flight; it is not about the vehicle.
+
+## Next release (2026-12-02, every version, Fabric): villagers never became scribes
+
+- CurseForge report 2026-12-01 (1.21.11): villagers did not take the Scribe profession (`iceandfire:scribe`) from the
+  Bestiary Lectern. On Fabric the POI type was registered without its block states: vanilla maps block states to POI
+  types only for its own (`PoiTypes.registerBlockStates` in `PoiTypes.bootstrap`), NeoForge does it for every registered
+  one. `PoiTypes.forState` found nothing for the lectern, so villagers never saw it as a job site. Every version, Fabric
+  only; NeoForge was not affected.
+- Fix: `FabricPlatform.registerAll` registers POI types with `Registry.registerForHolder` and calls
+  `PoiTypes.registerBlockStates` (access widener). A lectern of an older world is found when its chunk section is loaded
+  without saved POI data; in a section that already had POIs saved (a bed, a vanilla job block), break and place it again.
+- Test: self-test check "bestiary lectern is the scribe's job site" (the lectern's POI, the job site tag, the profession
+  accepts it). Before the fix (1.21.11 Fabric): FAIL `no POI`, 83/84. After: all five versions × both loaders pass with 0
+  failed (1.21.1 81 on Fabric and 82 on NeoForge, 1.21.11, 26.1.2 and 26.2 84, 26.3 85 checks).
