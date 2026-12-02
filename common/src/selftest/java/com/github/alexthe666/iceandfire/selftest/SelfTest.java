@@ -167,6 +167,11 @@ public class SelfTest {
 
         long patterns = server.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN).keySet().stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
         check("banner patterns", patterns == 19, patterns);
+
+        // villagers find job sites by block state (on Fabric only when the POI type's states are mapped)
+        var lectern = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(com.github.alexthe666.iceandfire.block.IafBlockRegistry.LECTERN.get().defaultBlockState());
+        check("bestiary lectern is the scribe's job site", lectern.isPresent() && lectern.get().is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE)
+                && com.github.alexthe666.iceandfire.entity.IafVillagerRegistry.SCRIBE.get().acquirableJobSite().test(lectern.get()), lectern.map(net.minecraft.core.Holder::getRegisteredName).orElse("no POI"));
     }
 
     private static void spawnAll(ServerLevel level) {
