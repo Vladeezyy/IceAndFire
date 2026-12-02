@@ -42,3 +42,5 @@ accessible class net/minecraft/world/item/CreativeModeTab$Output
 accessible method net/minecraft/world/level/block/entity/BlockEntityType <init> (Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V
 # The siren charm post effect (ClientEvents)
 accessible method net/minecraft/client/renderer/GameRenderer setPostEffect (Lnet/minecraft/resources/Identifier;)V
+# Block states of the mod's POI types (FabricPlatform.registerAll: villagers find the Bestiary Lectern)
+accessible method net/minecraft/world/entity/ai/village/poi/PoiTypes registerBlockStates (Lnet/minecraft/core/Holder;Ljava/util/Set;)V

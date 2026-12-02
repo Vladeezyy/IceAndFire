@@ -111,7 +111,15 @@ public final class FabricPlatform implements Platform {
             }
             Registry registry = BuiltInRegistries.REGISTRY.getValue(registryId);
             for (Pending entry : entries) {
-                Registry.register(registry, entry.id(), entry.factory().get());
+                Object value = entry.factory().get();
+                if (registry == BuiltInRegistries.POINT_OF_INTEREST_TYPE) {
+                    // NeoForge maps the block states of registered POI types itself, vanilla only its own: without this
+                    // villagers do not see the Bestiary Lectern and never become scribes
+                    net.minecraft.core.Holder<net.minecraft.world.entity.ai.village.poi.PoiType> poi = Registry.registerForHolder(BuiltInRegistries.POINT_OF_INTEREST_TYPE, entry.id(), (net.minecraft.world.entity.ai.village.poi.PoiType) value);
+                    net.minecraft.world.entity.ai.village.poi.PoiTypes.registerBlockStates(poi, poi.value().matchingStates());
+                } else {
+                    Registry.register(registry, entry.id(), value);
+                }
             }
         }
         if (!PENDING.isEmpty()) {
