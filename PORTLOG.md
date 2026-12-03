@@ -396,3 +396,4 @@ Not checked / open:
   Checked on 26.2 Fabric with a temporary widener on both methods: the old code does not compile (`cannot override
   isSunBurnTick() in Mob`), the new one passes the self-test 84/84. Fabric and NeoForge compile on 1.21.11, 26.1.2,
   26.2 and 26.3.
+- Released as 2.1.13-beta.18 on 1.21.11 and 26.x (1.21.1 stays on beta.17): GitHub pre-releases `v2.1.13-beta.18+<mc>`, CurseForge files (Fabric/NeoForge) 1.21.11 10007091/10007107; 26.1.2 10007140/10007156; 26.2 10007176/10007189; 26.3 10007193/10007236.
