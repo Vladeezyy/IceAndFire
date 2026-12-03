@@ -344,7 +344,7 @@ Not checked / open:
 - Released as 2.1.13-beta.17 on every version: GitHub pre-releases `v2.1.13-beta.17+<mc>`, CurseForge files (Fabric/NeoForge) 1.21.1 9965734/9965735; 1.21.11 9965736/9965737; 26.1.2 9965738/9965739; 26.2 9965741/9965744; 26.3 9965747/9965748.
 - CI of the release commits: three first runs failed on things unrelated to the fix and passed on a rerun: Maven could not resolve Rampart's build classpath (1.21.11); "myrmex queen stays in her hive under a water entrance" saw hives 3 -> 4 with the queen in her own hive (1.21.1 Fabric; likely the hiveless queen of the check before digging a nest, a race in the test); the 26.3 bug hunt stalled 10 min in `Fuzz.forceArea` waiting for a chunk with no worldgen worker left (the same run passed locally).
 
-## Unreleased (2026-12-03, 1.21.11 and 26.x, Fabric): crash on startup next to a mod that widens Mob.isSunBurnTick
+## 2.1.13-beta.18 (2026-12-03, 1.21.11 and 26.x, Fabric): crash on startup next to a mod that widens Mob.isSunBurnTick
 
 - Report (CurseForge, 26.2 Fabric, beta.17): `IncompatibleClassChangeError: class ...EntityGhost overrides final method
   net.minecraft.world.entity.Mob.isSunBurnTick()Z` while `IafBlockRegistry` loads.
