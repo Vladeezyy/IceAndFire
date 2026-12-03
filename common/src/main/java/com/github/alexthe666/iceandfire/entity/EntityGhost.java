@@ -226,7 +226,7 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
         super.aiStep();
         this.noPhysics = true;
         if (!level().isClientSide()) {
-            boolean day = isSunBurnTick() && !this.wasFromChest();
+            boolean day = isGhostSunBurnTick() && !this.wasFromChest();
             if (day) {
                 if (!this.isDaytimeMode()) {
                     this.setAnimation(ANIMATION_SCARE);
@@ -275,7 +275,8 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
         return this.isDaytimeMode() || super.isSilent();
     }
 
-    protected boolean isSunBurnTick() {
+    // not isSunBurnTick: vanilla Mob has a private one, and a mod that widens it (Fabric access widener) makes it final, so the same name fails class loading
+    private boolean isGhostSunBurnTick() {
         if (this.level().isBrightOutside() && !this.level().isClientSide()) {
             float f = this.level().getBrightness(LightLayer.BLOCK, this.blockPosition());
             BlockPos blockpos = this.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.AbstractBoat ? (new BlockPos(this.getBlockX(), this.getBlockY(), this.getBlockZ())).above() : new BlockPos(this.getBlockX(), this.getBlockY() + 4, this.getBlockZ());
