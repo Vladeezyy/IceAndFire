@@ -17,7 +17,7 @@ public abstract class DreadSpawnerBaseLogic extends BaseSpawner {
 
     @Override
     public void clientTick(@NotNull Level p_151320_, @NotNull BlockPos p_151321_) {
-        if (!this.isNearPlayer(p_151320_, p_151321_)) {
+        if (!this.isPlayerNearSpawner(p_151320_, p_151321_)) {
             this.oSpin = this.spin;
         } else {
             double d0 = (double) p_151321_.getX() + p_151320_.getRandom().nextDouble();
@@ -35,7 +35,7 @@ public abstract class DreadSpawnerBaseLogic extends BaseSpawner {
 
     }
 
-    private boolean isNearPlayer(Level p_151344_, BlockPos p_151345_) {
+    private boolean isPlayerNearSpawner(Level p_151344_, BlockPos p_151345_) {
         return p_151344_.hasNearbyAlivePlayer((double) p_151345_.getX() + 0.5D, (double) p_151345_.getY() + 0.5D, (double) p_151345_.getZ() + 0.5D, 20);
     }
 
