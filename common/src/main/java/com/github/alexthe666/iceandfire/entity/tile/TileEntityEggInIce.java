@@ -67,9 +67,7 @@ public class TileEntityEggInIce extends BlockEntity {
             tag.putByte("Color", (byte) 0);
         }
         tag.putInt("Age", age);
-        if (ownerUUID == null) {
-            tag.putString("OwnerUUID", "");
-        } else {
+        if (ownerUUID != null) {
             tag.store("OwnerUUID", UUIDUtil.CODEC, ownerUUID);
         }
     }
