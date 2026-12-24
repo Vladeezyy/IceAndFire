@@ -103,8 +103,8 @@ public class ClientEvents {
             }
         }
         if (living instanceof Player player) {
-            if (player.level().isClientSide()) {
-
+            // only the own rides: this runs for every player in view, the keys are of the player at the keyboard
+            if (player == mc.player) {
                 if (player.getVehicle() instanceof ICustomMoveController) {
                     Entity entity = player.getVehicle();
                     ICustomMoveController moveController = ((Entity & ICustomMoveController) player.getVehicle());
@@ -120,7 +120,7 @@ public class ClientEvents {
                     }
                 }
             }
-            if (player.level().isClientSide() && IafKeybindRegistry.dragon_change_view.isDown()) {
+            if (player == mc.player && IafKeybindRegistry.dragon_change_view.isDown()) {
                 int currentView = IceAndFire.PROXY.getDragon3rdPersonView();
                 if (currentView + 1 > 3) {
                     currentView = 0;
