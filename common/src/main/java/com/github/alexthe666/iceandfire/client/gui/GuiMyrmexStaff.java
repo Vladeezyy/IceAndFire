@@ -4,6 +4,7 @@ import net.minecraft.client.gui.components.Renderable;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.ClientProxy;
 import com.github.alexthe666.iceandfire.client.gui.bestiary.ChangePageButton;
+import com.github.alexthe666.iceandfire.entity.util.MyrmexHive;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.message.MessageGetMyrmexHive;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive;
@@ -36,6 +37,8 @@ public class GuiMyrmexStaff extends Screen {
     int currentPage = 0;
     private final boolean jungle;
     private int hiveCount;
+    /** The hive the buttons were made for; its packet may come after the screen opened */
+    private MyrmexHive shownHive;
 
     public GuiMyrmexStaff(ItemStack staff) {
         super(Component.translatable("myrmex_staff_screen"));
@@ -45,39 +48,44 @@ public class GuiMyrmexStaff extends Screen {
     @Override
     protected void init() {
         super.init();
-        // init runs every frame: drop the last frame's buttons too (addWidget keeps them in children, which grew without
-        // end and kept answering clicks with old rooms and pages)
-        this.clearWidgets();
         this.allRoomButtonPos.clear();
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
         int x_translate = 193;
         int y_translate = 37;
-        if (ClientProxy.getReferedClientHive() == null) {
+        this.shownHive = ClientProxy.getReferedClientHive();
+        if (this.shownHive == null) {
+            this.allRoomPos.clear();
             return;
         }
         populateRoomMap();
-        this.addWidget(
+        this.addRenderableWidget(
                 Button.builder(
                         ClientProxy.getReferedClientHive().reproduces ? Component.translatable("myrmex.message.disablebreeding") : Component.translatable("myrmex.message.enablebreeding"), (p_214132_1_) -> {
                             ClientProxy.withReferedClientHive(hive -> hive.reproduces = !hive.reproduces);
+                            this.rebuildWidgets();
                     })
                         .pos(i + 124, j + 15)
                         .size(120, 20)
                         .build());
-        this.addWidget(
+        this.addRenderableWidget(
             this.previousPage = new ChangePageButton(i + 5, j + 150, false, this.jungle ? 2 : 1, (p_214132_1_) -> {
                 if (this.currentPage > 0) {
                     this.currentPage--;
+                    this.rebuildWidgets();
                 }
             }));
-        this.addWidget(
+        this.addRenderableWidget(
             this.nextPage = new ChangePageButton(i + 225, j + 150, true, this.jungle ? 2 : 1, (p_214132_1_) -> {
                 if (this.currentPage < this.allRoomButtonPos.size() / ROOMS_PER_PAGE) {
                     this.currentPage++;
+                    this.rebuildWidgets();
                 }
             }));
         int totalRooms = allRoomPos.size();
+        while (this.currentPage > 0 && totalRooms <= ROOMS_PER_PAGE * this.currentPage) {
+            this.currentPage--;
+        }
         for (int rooms = 0; rooms < allRoomPos.size(); rooms++) {
             int yIndex = rooms % ROOMS_PER_PAGE;
             BlockPos pos = allRoomPos.get(rooms).pos;
@@ -86,14 +94,12 @@ public class GuiMyrmexStaff extends Screen {
                 if (ticksSinceDeleted <= 0) {
                     ClientProxy.withReferedClientHive(hive -> hive.removeRoom(pos));
                     ticksSinceDeleted = 5;
+                    this.rebuildWidgets();
                 }
             });
             button.visible = rooms < ROOMS_PER_PAGE * (this.currentPage + 1) && rooms >= ROOMS_PER_PAGE * this.currentPage;
-            this.addWidget(button);
+            this.addRenderableWidget(button);
             this.allRoomButtonPos.add(button);
-        }
-        if (totalRooms <= ROOMS_PER_PAGE * (this.currentPage) && this.currentPage > 0) {
-            this.currentPage--;
         }
     }
 
@@ -130,7 +136,10 @@ public class GuiMyrmexStaff extends Screen {
     @Override
     public void render(@NotNull GuiGraphics ms, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(ms, mouseX, mouseY, partialTicks);
-        init();
+        // the original built the buttons anew every frame and never drew them (addWidget)
+        if (this.shownHive != ClientProxy.getReferedClientHive()) {
+            this.rebuildWidgets();
+        }
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
         // Screen#render would draw the background a second time (and blur twice, which throws in 1.21)

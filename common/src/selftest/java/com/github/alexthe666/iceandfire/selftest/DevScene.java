@@ -204,7 +204,16 @@ public final class DevScene {
             new com.github.alexthe666.iceandfire.inventory.ContainerDragonForge(0, mc.player.getInventory()), mc.player.getInventory(),
             net.minecraft.network.chat.Component.translatable("iceandfire.fire_dragon_forge"))));
         at(765, mc -> shot(mc, "gui_dragonforge"));
-        at(770, mc -> mc.setScreen(null));
+        // The screens of the myrmex staff: their buttons worked but were never drawn
+        at(766, DevScene::myrmexStaff);
+        at(771, mc -> myrmexButtons(mc, "gui_myrmex_staff", 9));
+        at(772, mc -> mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiMyrmexAddRoom(
+            new ItemStack(com.github.alexthe666.iceandfire.item.IafItemRegistry.MYRMEX_JUNGLE_STAFF.get()), BlockPos.ZERO, net.minecraft.core.Direction.NORTH)));
+        at(777, mc -> myrmexButtons(mc, "gui_myrmex_room", 5));
+        at(778, mc -> {
+            IceAndFire.PROXY.setReferencedHive(null);
+            mc.setScreen(null);
+        });
         // Stone statues of every living creature (CurseForge report 2026-11-01: a statue crashed the game and the world
         // would not load again), then a gorgon turning live mobs to stone the way it does in its temple
         at(END - 380, mc -> {
@@ -917,6 +926,30 @@ public final class DevScene {
     static void shot(Minecraft mc, String name) {
         mc.getToasts().clear();
         Screenshot.grab(mc.gameDirectory, "scene_" + name + ".png", mc.getMainRenderTarget(), message -> IceAndFire.LOGGER.info("[scene] screenshot {}", name));
+    }
+
+    /** Opens the staff screen before the hive is there, as a slow server does; 6 rooms make two pages. */
+    private static void myrmexStaff(Minecraft mc) {
+        IceAndFire.PROXY.setReferencedHive(null);
+        mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiMyrmexStaff(new ItemStack(com.github.alexthe666.iceandfire.item.IafItemRegistry.MYRMEX_JUNGLE_STAFF.get())));
+        var hive = new com.github.alexthe666.iceandfire.entity.util.MyrmexHive();
+        for (int i = 0; i < 6; i++) {
+            hive.addRoom(new BlockPos(i * 10, 40, i), i < 3 ? com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive.RoomType.FOOD : com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive.RoomType.NURSERY);
+        }
+        IceAndFire.PROXY.setReferencedHive(hive);
+    }
+
+    private static void myrmexButtons(Minecraft mc, String name, int buttons) {
+        shot(mc, name);
+        var screen = mc.screen;
+        try {
+            var field = net.minecraft.client.gui.screens.Screen.class.getDeclaredField("renderables");
+            field.setAccessible(true);
+            var drawn = (List<?>) field.get(screen);
+            check(name + ": every button is drawn", screen.children().size() == buttons && drawn.containsAll(screen.children()), screen.children().size() + " buttons, " + drawn.size() + " drawn");
+        } catch (ReflectiveOperationException e) {
+            check(name + ": every button is drawn", false, e);
+        }
     }
 
     private static void selectTab(Minecraft mc, CreativeModeTab tab) {
