@@ -208,6 +208,40 @@ NeoForge 26.3.0.99, Fabric API 0.165.0, JEI 31.17, Rampart `1.1.0+26.3`. After `
   11.9 ms average tick, Fabric 7.5 ms), net test 0 failed checks. 26.3 servers have the white list on by default, the test
   server now turns it off.
 
+## 26.4 (branch `mc/26.4`, from `mc/26.3`, 2026-12-24)
+NeoForge 26.4.0.34-beta, Fabric Loader 0.20.1, Fabric API 0.169.4, JEI 32.5, Rampart `1.1.0+26.4` (branch `mc/26.4` there: push it
+first, the CI builds Rampart from the branch of the same name). 533 errors in common, about half fixed by
+`tools/port26/port_264_iaf.py`. Write-up: modding-kb `porting/mc-versions/26.4/ice-and-fire.md`.
+- Entity and block entity renderers, menu screens and item model types are client registries (NeoForge: `RegisterEvent`,
+  Fabric: `Registry.register` in the client entry point).
+- Block sound sets and dispenser behaviour are data / item properties; immunity to effects is entity type tags
+  (`canBeAffected` is final, the old tags stopped working without an error).
+- `Entity.is(Entity)` is gone: the parts of the dragons compare through a helper of the mod.
+- Compared with 26.3 by script: no override of a vanilla method lost without an error, no dead `minecraft:` tags, no
+  clash with private vanilla methods.
+- Tests (NeoForge / Fabric): self-test 90/90 and 89/89; client scene 0 failed, with the compat mods too (Sodium, Iris, Lithium,
+  FerriteCore, Jade, EntityCulling, LambDynamicLights, Puzzles Lib); ride net test 0 failed, flight 39/39.
+- Stress (SEED=1234, 30 dragons and 100 creatures, average tick, each run alone on the Mac):
+  | | 26.3 | 26.4 |
+  |---|---|---|
+  | NeoForge | 11.0, 8.9 ms | 8.4, 8.2 ms |
+  | Fabric | 18.2, 8.7, 7.5 ms | 9.8, 6.1, 7.5, 15.9 ms |
+
+  13/13 in every run but one (10 ok, 3 failed: a dragon counted as lost, before the test could tell gorgon victims apart). The fights
+  are random, one run on Fabric is about twice the others on both versions; the cause of that spread was not looked into.
+- One more Fabric run hung in world generation: `MissingPaletteEntryException` in the light engine. No code of the mod in the
+  stack; a data race of vanilla (`LinearPalette` read without a lock, ARM), reproduced with the plain classes. Run it again.
+- FPS (`SCENE_ONLY=fps sh tools/scenetest.sh`: camera still over the stage, 0 and 30 adult dragons in view; OpenGL on both versions, no
+  vsync and no limit; mean of 4 samples per cell in ms per frame, two alternating rounds):
+  | | 26.3 empty | 26.3 with 30 dragons | 26.4 empty | 26.4 with 30 dragons |
+  |---|---|---|---|---|
+  | NeoForge | 9.3 | 12.6 | 10.2 | 13.2 |
+  | Fabric | 9.3 | 12.5 | 10.1 | 13.4 |
+
+  30 dragons cost 3.0 - 3.3 ms per frame on both versions. The frame without any dragon is about 0.9 ms (9 %) longer on 26.4; not
+  compared with the game without the mod. In the flight test FPS differs more between runs than between versions: not used.
+  26.4 draws through Vulkan by default, which stays at 120 FPS on this Mac: compare with `preferredGraphicsBackend:"opengl"`.
+
 ## 2.1.13-beta.10 (2026-11-08): crash fixes after the CurseForge report and a code audit
 
 - CurseForge report (2.1.13-beta.9, Fabric 26.3): the client crashed with "Ticking entity" and `ClassCastException: ClientLevel cannot be cast to ServerLevel` in the projectiles: `EntityStymphalianFeather.remove` (removed by age in `tick`), `EntitySeaSerpentBubbles.onHit` and `EntityHydraBreath.onHit` (both run from `tick` on the client too). Fix: `instanceof ServerLevel` checks on those paths; the feather drop runs on the server only.
