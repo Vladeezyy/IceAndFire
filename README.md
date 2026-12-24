@@ -80,6 +80,7 @@ NeoForge and Fabric, without errors of this mod in the log (`tools/scenetest.sh 
 | 26.1.2 | Sodium 0.9.2, Iris 1.11.4, Lithium 0.24.7, FerriteCore 9.0.0, ModernFix 5.27.25 (NeoForge), Jade 26.1, EntityCulling 1.11.3 |
 | 26.2 | Sodium 0.9.2, Iris 1.11.4, Lithium 0.25.3, FerriteCore 9.0.0, Jade 26.2, EntityCulling 1.11.3 |
 | 26.3 | Sodium 0.9.3-beta.1 (NeoForge: 0.9.2 does not load on NeoForge 26.3.0.99) / 0.9.2 (Fabric), Iris 1.11.7, Lithium 0.26.3, FerriteCore 9.0.0, Jade 26.3.5, EntityCulling 1.11.3 |
+| 26.4 | Sodium 0.9.4, Iris 1.12.5, Lithium 0.27.1, FerriteCore 9.0.0, Jade 26.4.3, EntityCulling 1.12.3, LambDynamicLights 4.14.1, Puzzles Lib 26.4.6 |
 
 JEI on every version. Not checked yet: Iris with a shader pack on. Dedicated server: a client riding an adult dragon;
 load test with 30 adult dragons and 100 creatures, 4096 generated chunks, chunk reload cycles.
