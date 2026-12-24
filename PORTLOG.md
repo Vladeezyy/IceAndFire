@@ -439,3 +439,5 @@ Not checked / open:
   The generation step orders its chunks with tickets and waits across ticks: a blocking `getChunk` of the first far
   chunk took 10-60 s in one tick, and the watchdog stopped 1.21.1 NeoForge twice on the busy Mac. Hives are counted near the
   test's hive only (the world generates its own meanwhile).
+- The stress test tells how each dragon left the arena. Gorgons among its creatures turn dragons to stone without a death
+  event (as in the original): such a dragon counted as lost on the disk in one run, now it is told apart (seen in 4 of 4 runs).
