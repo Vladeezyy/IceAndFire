@@ -295,6 +295,10 @@ NetTest scene (dedicated server + real client): after the dragon flight the play
   - Every version: the cost tooltip of the bestiary lectern was made and never drawn (as in the original).
 - Left as in the original: the tackle of a ridden dragon only exists on
   the client (no damage); the dragon view key switches every tick while held.
-- Tests (macOS, 2026-12-24): flight test 39 checks, 0 failed, on 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.4 on both loaders; two runs
-  (26.3 and 26.1.2 Fabric) stopped at "a right click mounts it": the player had picked up the drops of the broken roof,
-  and a dragon is mounted with an empty hand only. The test empties the inventory now.
+- Tests (macOS, 2026-12-24): flight test 39 checks, 0 failed, on every version from 1.21.1 to 26.4 on both loaders. The first runs
+  on 26.3 and 26.1.2 Fabric stopped at "a right click mounts it": the player had picked up the drops of the broken roof, and
+  a dragon is mounted with an empty hand only. The test empties the inventory now.
+- Self-test 0 failed: 1.21.1 NeoForge 82, Fabric 81; 1.21.11 86 / 85; 26.1.2 87 / 85; 26.2 86 / 85; 26.3 87 / 86; 26.4 88 / 87.
+  The generation step orders its chunks with tickets and waits across ticks: a blocking `getChunk` of the first far
+  chunk took 10-60 s in one tick, and the watchdog stopped 1.21.1 NeoForge twice on the busy Mac. Hives are counted near the
+  test's hive only (the world generates its own meanwhile).
