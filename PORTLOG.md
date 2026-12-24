@@ -310,3 +310,11 @@ NetTest scene (dedicated server + real client): after the dragon flight the play
   test's hive only (the world generates its own meanwhile).
 - The stress test tells how each dragon left the arena. Gorgons among its creatures turn dragons to stone without a death
   event (as in the original): such a dragon counted as lost on the disk in one run, now it is told apart (seen in 4 of 4 runs).
+
+## 2.1.13-beta.19 (2026-12-24, every version, first one for 26.4)
+
+- Everything of "Unreleased (2026-12-24)" above.
+- CI on 26.4 Fabric failed once at "wild dragon searches mobs 32 blocks up and down" (near null). The test, not the mod: a forced
+  chunk hides its entities from every search until it is entity ticking (vanilla cancels the promotion to FULL when the ticket asks
+  for more), which needs the chunks two around it. The test waited for the chunks at z -10 only (43 ticks in that run), the dragon
+  stands in one at z -11. Now it waits for all six, as on 1.21.1.
