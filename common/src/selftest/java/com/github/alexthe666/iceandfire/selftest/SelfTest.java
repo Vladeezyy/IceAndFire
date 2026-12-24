@@ -40,6 +40,13 @@ import java.util.UUID;
  * "[selftest] CHECK OK/FAIL" lines and stops the server. Not part of the jar.
  */
 public class SelfTest {
+    public interface Checker {
+        void check(String name, boolean ok, Object detail);
+    }
+
+    /** Checks of one loader's own code, run with the item checks */
+    public static java.util.function.Consumer<Checker> LOADER_CHECKS;
+
     private static final boolean ENABLED = Boolean.getBoolean("iceandfire.selftest");
     private static int tick = -1;
     private static int ok;
@@ -423,6 +430,23 @@ public class SelfTest {
         boolean macuahuitl = weapon != null && weapon.disableBlockingForSeconds() > 0;
         boolean plainSword = sword != null && sword.disableBlockingForSeconds() > 0;
         check("amphithere macuahuitl disables shields", macuahuitl && !plainSword, "macuahuitl " + macuahuitl + ", iron sword " + plainSword);
+
+        // since 1.21.5 blocks have no tooltip of their own
+        java.util.List<String> bare = new java.util.ArrayList<>();
+        int scales = 0;
+        for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (block instanceof com.github.alexthe666.iceandfire.block.BlockDragonScales || block instanceof com.github.alexthe666.iceandfire.block.BlockSeaSerpentScales) {
+                scales++;
+                java.util.List<net.minecraft.network.chat.Component> lines = new ItemStack(block).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), null, net.minecraft.world.item.TooltipFlag.NORMAL);
+                if (lines.stream().noneMatch(line -> line.toString().contains("dragon.") || line.toString().contains("sea_serpent."))) {
+                    bare.add(block.toString());
+                }
+            }
+        }
+        check("scale blocks name their colour in the tooltip", scales > 0 && bare.isEmpty(), scales + " blocks, without: " + bare);
+        if (LOADER_CHECKS != null) {
+            LOADER_CHECKS.accept(SelfTest::check);
+        }
 
         BlockPos jarPos = pos.above();
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState(), 2);

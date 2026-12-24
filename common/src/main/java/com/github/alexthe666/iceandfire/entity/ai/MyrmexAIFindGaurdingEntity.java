@@ -37,6 +37,10 @@ public class MyrmexAIFindGaurdingEntity<T extends EntityMyrmexBase> extends Targ
         if (!this.myrmex.canMove() || this.myrmex.getTarget() != null || this.myrmex.guardingEntity != null) {
             return false;
         }
+        // an idle soldier searched its whole follow range every other tick
+        if (this.myrmex.getRandom().nextInt(reducedTickDelay(10)) != 0) {
+            return false;
+        }
         List<EntityMyrmexBase> list = this.mob.level().getEntitiesOfClass(EntityMyrmexBase.class, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
         if (list.isEmpty()) {
             return false;

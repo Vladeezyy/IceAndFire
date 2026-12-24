@@ -9,6 +9,7 @@ import dev.vladeezyy.iceandfire.bus.EventBusSubscriber;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.enums.EnumDragonEgg;
 import com.github.alexthe666.iceandfire.item.BlockItemWithRender;
+import com.github.alexthe666.iceandfire.item.BlockItemWithTooltip;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.item.IafTabRegistry;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
@@ -165,7 +166,7 @@ public class IafBlockRegistry {
 
     public static <T extends Block> BlockEntry<T> register(String name, Supplier<T> block) {
         BlockEntry<T> ret = BLOCKS.register(name, block);
-        IafItemRegistry.registerItem(name, () -> new BlockItem(ret.get(), dev.vladeezyy.iceandfire.platform.Registrar.itemProps().useBlockDescriptionPrefix()), false);
+        IafItemRegistry.registerItem(name, () -> ret.get() instanceof BlockItemWithTooltip.Tooltip ? new BlockItemWithTooltip(ret.get(), dev.vladeezyy.iceandfire.platform.Registrar.itemProps().useBlockDescriptionPrefix()) : new BlockItem(ret.get(), dev.vladeezyy.iceandfire.platform.Registrar.itemProps().useBlockDescriptionPrefix()), false);
         IafTabRegistry.TAB_BLOCKS_LIST.add(ret);
         return ret;
     }

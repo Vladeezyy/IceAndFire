@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import java.util.function.Consumer;
+import com.github.alexthe666.iceandfire.item.BlockItemWithTooltip;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.Item;
@@ -17,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class BlockDragonScales extends Block implements IDragonProof {
+public class BlockDragonScales extends Block implements BlockItemWithTooltip.Tooltip, IDragonProof {
     EnumDragonEgg type;
 
     public BlockDragonScales(EnumDragonEgg type) {
@@ -35,7 +36,8 @@ public class BlockDragonScales extends Block implements IDragonProof {
     }
 
 
-    // 26.x: blocks have no tooltips (kept for the item)
+    // 26.x: blocks have no tooltips, the item asks for it (BlockItemWithTooltip)
+    @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
         tooltip.accept(Component.translatable("dragon." + type.toString().toLowerCase()).withStyle(type.color));
     }
