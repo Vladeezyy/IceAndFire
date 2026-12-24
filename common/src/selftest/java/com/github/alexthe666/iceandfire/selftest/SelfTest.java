@@ -332,7 +332,16 @@ public class SelfTest {
 
     /** Both pigs' chunks (x 2 and 18 at z -160) are entity ticking. */
     private static boolean groundBlastReady(ServerLevel level) {
-        return level.isPositionEntityTicking(new BlockPos(2, 64, -160)) && level.isPositionEntityTicking(new BlockPos(18, 64, -160));
+        // every chunk groundBlastChunks forces: the audit checks put mobs into the ones at z -11 too, and a chunk that is not
+        // ready hides its entities from every search (one CI run on 26.4 Fabric)
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -11; z <= -10; z++) {
+                if (!level.isPositionEntityTicking(new BlockPos(x * 16 + 8, 64, z * 16 + 8))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -1125,7 +1134,7 @@ public class SelfTest {
         level.addFreshEntity(near);
         made.add(near);
         var close = goal.search();
-        check("wild dragon searches mobs 32 blocks up and down", deep == null && close == near, "below " + deep + ", near " + close);
+        check("wild dragon searches mobs 32 blocks up and down", deep == null && close == near, "below " + deep + ", near " + close + ", entity ticking " + level.isPositionEntityTicking(at));
 
         // myrmex: a target in an unloaded chunk is used as it is (grounding it loaded the chunk on the server thread)
         var worker = IafEntityRegistry.MYRMEX_WORKER.get().create(level, EntitySpawnReason.COMMAND);
