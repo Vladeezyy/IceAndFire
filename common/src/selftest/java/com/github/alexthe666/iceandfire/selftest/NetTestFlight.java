@@ -168,6 +168,8 @@ final class NetTestFlight {
         }
         runTicks++;
         if (ridden < 0) {
+            // the broken roof drops leaves' loot and dirt: a click with an item in the hand does not mount
+            player.getInventory().clearContent();
             if (player.getVehicle() == dragon) {
                 ridden = 0;
                 mountPos = dragon.position();
@@ -253,6 +255,11 @@ final class NetTestFlight {
             if (!(mc.player.getVehicle() instanceof EntityDragonBase dragon)) {
                 ridden = -1;
                 onFoot++;
+                // a screen (the window lost its focus, a click with shift) takes the clicks: the rider never got on again
+                if (mc.gui.screen() != null) {
+                    IceAndFire.LOGGER.warn("[nettest] closing the screen {}", mc.gui.screen().getClass().getName());
+                    mc.gui.setScreen(null);
+                }
                 for (KeyMapping mapping : new KeyMapping[]{mc.options.keyJump, mc.options.keyUp, mc.options.keyShift, IafKeybindRegistry.dragon_down}) {
                     key(mapping, false);
                 }
