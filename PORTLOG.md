@@ -427,3 +427,11 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
 - Not on Fabric yet: the pixie jar gives no dust to hoppers, dragonbone arrows are used up with Infinity, no camera roll.
 - Fixed on the way: Tabula models were read with ClassLoader#getResourceAsStream("/assets/...") (Fabric returns null
   for the leading slash); now Class#getResourceAsStream of the mod's own class.
+
+## 2.1.13-beta.19 (2026-12-24, every version, first one for 26.4)
+
+- Everything of "Unreleased (2026-12-24)" above.
+- CI on 26.4 Fabric failed once at "wild dragon searches mobs 32 blocks up and down" (near null). The test, not the mod: a forced
+  chunk hides its entities from every search until it is entity ticking (vanilla cancels the promotion to FULL when the ticket asks
+  for more), which needs the chunks two around it. The test waited for the chunks at z -10 only (43 ticks in that run), the dragon
+  stands in one at z -11. Now it waits for all six, as on 1.21.1.
