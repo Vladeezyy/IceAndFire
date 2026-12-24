@@ -174,8 +174,10 @@ public final class DevScene {
             mc.gui.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
         });
         at(550, mc -> selectTab(mc, IafTabRegistry.TAB_ITEMS.get()));
+        at(569, mc -> checkTab(mc, IafTabRegistry.TAB_ITEMS.get()));
         at(570, mc -> shot(mc, "tab_items"));
         at(575, mc -> selectTab(mc, IafTabRegistry.TAB_BLOCKS.get()));
+        at(594, mc -> checkTab(mc, IafTabRegistry.TAB_BLOCKS.get()));
         at(595, mc -> shot(mc, "tab_blocks"));
         at(600, mc -> mc.gui.setScreen(null));
         // Bestiary with every page
@@ -811,6 +813,15 @@ public final class DevScene {
         }
     }
 
+    /** The open creative screen lists the items of the tab, not only its title */
+    private static void checkTab(Minecraft mc, CreativeModeTab tab) {
+        boolean open = mc.gui.screen() instanceof CreativeModeInventoryScreen;
+        var shown = open ? ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().items : java.util.List.<net.minecraft.world.item.ItemStack>of();
+        check("creative tab " + tab.getDisplayName().getString() + " lists its items", !shown.isEmpty()
+            && shown.size() == tab.getDisplayItems().size() && shown.get(0).is(tab.getDisplayItems().iterator().next().getItem()),
+            shown.size() + " of " + tab.getDisplayItems().size() + ", first " + (shown.isEmpty() ? "none" : shown.get(0)));
+    }
+
     private static void selectTab(Minecraft mc, CreativeModeTab tab) {
         if (mc.gui.screen() instanceof CreativeModeInventoryScreen screen) {
             try {
@@ -824,15 +835,12 @@ public final class DevScene {
                         return;
                     }
                 }
-                // 26.4: selectTab looks among the tabs of NeoForge's current page only; init() opens the page of the
-                // selected tab
+                // 26.4: selectTab looks among the tabs of NeoForge's current page only, and only the constructor opens the
+                // page of the selected tab
                 var selected = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
                 selected.setAccessible(true);
                 selected.set(null, tab);
-                var rebuild = net.minecraft.client.gui.screens.Screen.class.getDeclaredMethod("rebuildWidgets");
-                rebuild.setAccessible(true);
-                rebuild.invoke(screen);
-                check("select creative tab " + tab.getDisplayName().getString(), selected.get(null) == tab, selected.get(null));
+                mc.gui.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
             } catch (ReflectiveOperationException e) {
                 check("select creative tab", false, e);
             }
