@@ -1136,26 +1136,52 @@ public class SelfTest {
         genIndex = 0;
     }
 
-    private static void generateStep(ServerLevel level) {
+    /** Not in the registry: only saved tickets need a name */
+    private static final net.minecraft.server.level.TicketType GEN_TICKETS =
+        new net.minecraft.server.level.TicketType(net.minecraft.server.level.TicketType.NO_TIMEOUT, net.minecraft.server.level.TicketType.FLAG_LOADING);
+    /** Chunks ordered ahead of the one waited for */
+    private static final int GEN_AHEAD = 48;
+    private static final long GEN_LIMIT_NANOS = 420_000_000_000L;
+    private static int genOrdered;
+    private static long genStart;
+
+    private static ChunkPos genChunk(int index) {
         int side = GEN_RADIUS * 2;
-        int total = side * side;
-        // up to 16 chunks, at most ~2 s per tick: a CI runner with 2 cores needs over a minute for 16 fresh chunks far
-        // from spawn, and the watchdog (60 s, kept on to catch real hangs) stopped the server there
-        long start = System.nanoTime();
-        for (int n = 0; n < 16 && genIndex < total && System.nanoTime() - start < 2_000_000_000L; n++, genIndex++) {
-            int cx = 500 + genIndex % side - GEN_RADIUS;
-            int cz = 500 + genIndex / side - GEN_RADIUS;
-            long chunkStart = System.nanoTime();
-            level.getChunk(cx, cz);
-            long ms = (System.nanoTime() - chunkStart) / 1_000_000L;
-            if (ms > 5000) {
-                IceAndFire.LOGGER.warn("[selftest] slow chunk {} {}: {} ms, structures {}", cx, cz, ms,
-                    level.structureManager().startsForStructure(cx, cz, structure -> true).size());
+        return new ChunkPos(500 + index % side - GEN_RADIUS, 500 + index / side - GEN_RADIUS);
+    }
+
+    /**
+     * Orders the chunks with tickets and waits for them across ticks. A blocking getChunk held the server thread for the
+     * whole surroundings of the first far chunk: over 60 s on a busy machine, and the watchdog stopped the server.
+     */
+    private static void generateStep(ServerLevel level) {
+        int total = GEN_RADIUS * 2 * GEN_RADIUS * 2;
+        if (genIndex == 0 && genOrdered == 0) {
+            genStart = System.nanoTime();
+        }
+        for (; genOrdered < total && genOrdered < genIndex + GEN_AHEAD; genOrdered++) {
+            ChunkPos pos = genChunk(genOrdered);
+            level.getChunkSource().addTicketWithRadius(GEN_TICKETS, pos, 0);
+        }
+        while (genIndex < total) {
+            ChunkPos pos = genChunk(genIndex);
+            if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) == null) {
+                break;
+            }
+            level.getChunkSource().removeTicketWithRadius(GEN_TICKETS, pos, 0);
+            genIndex++;
+            if (genIndex % 200 == 0 || genIndex == 1) {
+                // a growing log tells the hang watchdog of the script that the run is alive
+                IceAndFire.LOGGER.info("[selftest] generated {} of {} chunks", genIndex, total);
             }
         }
-        if (genIndex >= total) {
+        long nanos = System.nanoTime() - genStart;
+        if (genIndex >= total || nanos > GEN_LIMIT_NANOS) {
+            check("world generation " + total + " chunks", genIndex >= total, genIndex + " chunks in " + nanos / 1_000_000_000L + " s");
+            for (int i = genIndex; i < genOrdered; i++) {
+                level.getChunkSource().removeTicketWithRadius(GEN_TICKETS, genChunk(i), 0);
+            }
             genIndex = -1;
-            check("world generation " + total + " chunks", true, "no crash");
         }
     }
 
@@ -1318,7 +1344,7 @@ public class SelfTest {
         newQueen.setHive(hive);
         newQueen.snapTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
         level.addFreshEntity(newQueen);
-        hivesBefore = com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().size();
+        hivesBefore = hivesNear(level);
         IceAndFire.LOGGER.info("[selftest] hive at {} (surface {})", center, surface);
     }
 
@@ -1327,13 +1353,18 @@ public class SelfTest {
             .stream().filter(q -> q.getHive() == hive).findFirst().orElse(null);
     }
 
+    /** Only near the test's hive: the world generates hives of its own meanwhile */
+    private static int hivesNear(ServerLevel level) {
+        return (int) com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().stream()
+            .filter(h -> h.getCenter().distSqr(hive.getCenter()) < 100 * 100).count();
+    }
+
     private static String queenState(ServerLevel level) {
         if (queen == null) {
             return "no queen";
         }
-        var data = com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level);
         return "alive " + queen.isAlive() + ", own hive " + (queen.getHive() == hive) + ", " + String.format("%.1f", Math.sqrt(queen.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hive.getCenter()))))
-            + " blocks from the center, hives " + hivesBefore + " -> " + data.getHivelist().size() + ", sees the sky " + queen.canSeeSky();
+            + " blocks from the center, hives " + hivesBefore + " -> " + hivesNear(level) + ", sees the sky " + queen.canSeeSky();
     }
 
     private static void hiveSettled(ServerLevel level) {
@@ -1361,7 +1392,7 @@ public class SelfTest {
 
     private static void hiveAfterFlood(ServerLevel level) {
         check("myrmex queen stays in her hive under a water entrance (#5197)", queen != null && queen.isAlive() && queen.getHive() == hive
-            && queen.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hive.getCenter())) < 20 * 20 && com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().size() == hivesBefore, queenState(level));
+            && queen.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hive.getCenter())) < 20 * 20 && hivesNear(level) == hivesBefore, queenState(level));
         hiveArea(level, false);
     }
 
