@@ -110,7 +110,10 @@ public class SelfTest {
                 case 240 -> checkSpawned(level);
                 case 260 -> items(level);
                 case 270 -> wormLandPath(level);
-                case 272 -> groundBlast(level);
+                case 272 -> {
+                    groundBlast(level);
+                    saveAndLoad(level);
+                }
                 case 273 -> {
                     auditFixes(level);
                     groundBlastChunks(level, false);
@@ -248,6 +251,68 @@ public class SelfTest {
         } catch (RuntimeException e) {
             check("death worm follows a path on land", false, detail + ": " + e);
         }
+    }
+
+    /**
+     * Every entity and block entity of the mod is saved and loaded, and nothing it wrote is read as another type (vanilla
+     * logs "Serialization errors" then and the value is lost). A summoned swarmer still knows its summoner.
+     */
+    private static void saveAndLoad(ServerLevel level) {
+        var registries = level.registryAccess();
+        List<String> problems = new java.util.ArrayList<>();
+        int count = 0;
+        for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            if (!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(IceAndFire.MODID)) {
+                continue;
+            }
+            var saved = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            var loaded = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (saved == null || loaded == null) {
+                continue;
+            }
+            count++;
+            try (var collector = new net.minecraft.util.ProblemReporter.ScopedCollector(com.mojang.logging.LogUtils.getLogger())) {
+                var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(collector, registries);
+                saved.saveWithoutId(output);
+                loaded.load(net.minecraft.world.level.storage.TagValueInput.create(collector, registries, output.buildResult()));
+                if (!collector.getReport().isEmpty()) {
+                    problems.add(type + ": " + collector.getReport());
+                }
+            }
+        }
+        for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (!(block instanceof net.minecraft.world.level.block.EntityBlock entityBlock)
+                || !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IceAndFire.MODID)) {
+                continue;
+            }
+            var saved = entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+            var loaded = entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+            if (saved == null || loaded == null) {
+                continue;
+            }
+            count++;
+            saved.setLevel(level);
+            loaded.setLevel(level);
+            try (var collector = new net.minecraft.util.ProblemReporter.ScopedCollector(com.mojang.logging.LogUtils.getLogger())) {
+                var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(collector, registries);
+                saved.saveWithoutMetadata(output);
+                loaded.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(collector, registries, output.buildResult()));
+                if (!collector.getReport().isEmpty()) {
+                    problems.add(block + ": " + collector.getReport());
+                }
+            }
+        }
+        check("everything the mod saves is read as the type it was written", count > 40 && problems.isEmpty(), count + " kinds, problems: " + problems);
+
+        var swarmer = com.github.alexthe666.iceandfire.entity.IafEntityRegistry.MYRMEX_SWARMER.get();
+        var summoned = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        var summonedCopy = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        java.util.UUID summoner = java.util.UUID.randomUUID();
+        summoned.setSummonerID(summoner);
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries);
+        summoned.saveWithoutId(output);
+        summonedCopy.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, output.buildResult()));
+        check("a summoned myrmex swarmer keeps its summoner through NBT", summoner.equals(summonedCopy.getSummonerUUID()), summonedCopy.getSummonerUUID());
     }
 
     /**
