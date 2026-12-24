@@ -53,6 +53,9 @@ public final class DevScene {
     private static final String WORLD = "iaf_scene";
     /** SCENE_ONLY=hydra: only the setup, the stage and the hydra fight */
     private static final boolean HYDRA_ONLY = "hydra".equals(System.getenv("SCENE_ONLY"));
+    /** SCENE_ONLY=fps: frames per second with a still camera, without dragons and with 30 of them */
+    private static final boolean FPS_ONLY = "fps".equals(System.getenv("SCENE_ONLY"));
+    private static final List<Integer> FPS = new ArrayList<>();
     private static boolean registeringHydra;
     private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
     /** The close-ups start at tick 800, one creature every 30 ticks; END leaves room for 40 of them. */
@@ -121,6 +124,11 @@ public final class DevScene {
                 IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
                 mc.stop();
             });
+            registeringHydra = false;
+        }
+        if (FPS_ONLY) {
+            registeringHydra = true;
+            fpsSteps(120);
             registeringHydra = false;
         }
         at(120, mc -> server(mc, DevScene::dragons));
@@ -697,7 +705,7 @@ public final class DevScene {
     }
 
     private static void at(int t, Consumer<Minecraft> action) {
-        if (HYDRA_ONLY && t > 60 && !registeringHydra) {
+        if ((HYDRA_ONLY || FPS_ONLY) && t > 60 && !registeringHydra) {
             return;
         }
         STEPS.add(Pair.of(t, action));
@@ -886,6 +894,56 @@ public final class DevScene {
         }
         level.addFreshEntity(entity);
         return entity;
+    }
+
+    /** Two rounds of: 12 s without dragons, 12 s with 30 still ones; the first 4 s of each settle. The frame limits are off. */
+    private static void fpsSteps(int t0) {
+        at(t0, mc -> {
+            mc.options.enableVsync().set(false);
+            mc.options.framerateLimit().set(260);
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+            // from above, over the edge of the stage: the picture is the stage and not the random land around it
+            server(mc, p -> {
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                look(p, stage.offset(0, 22, 44), stage.offset(0, 0, 15));
+            });
+        });
+        int t = t0 + 200;
+        for (int round = 1; round <= 2; round++) {
+            for (int dragons : new int[]{0, 30}) {
+                String name = "round " + round + ", " + dragons + " dragons";
+                at(t, mc -> server(mc, p -> {
+                    level(p).getEntities((Entity) null, new net.minecraft.world.phys.AABB(stage).inflate(64, 30, 64), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+                    List<EntityType<?>> kinds = List.of(IafEntityRegistry.FIRE_DRAGON.get(), IafEntityRegistry.ICE_DRAGON.get(), IafEntityRegistry.LIGHTNING_DRAGON.get());
+                    for (int i = 0; i < dragons; i++) {
+                        if (place(level(p), kinds.get(i % 3), stage.offset(i % 6 * 14 - 35, 0, 25 - i / 6 * 14), 180) instanceof EntityDragonBase dragon) {
+                            dragon.setAgeInDays(80);
+                        }
+                    }
+                }));
+                for (int s = 4; s < 12; s++) {
+                    at(t + s * 20, mc -> FPS.add(mc.getFps()));
+                }
+                at(t + 239, mc -> {
+                    int shown = 0;
+                    for (Entity e : mc.level.entitiesForRendering()) {
+                        shown += e instanceof EntityDragonBase ? 1 : 0;
+                    }
+                    double fps = FPS.stream().mapToInt(Integer::intValue).average().orElse(0);
+                    check("fps " + name, shown == dragons, String.format("%.0f fps, %.2f ms per frame %s", fps, 1000 / fps, FPS));
+                    FPS.clear();
+                });
+                if (round == 1) {
+                    at(t + 238, mc -> shot(mc, "fps_" + dragons));
+                }
+                t += 240;
+            }
+        }
+        at(t + 5, mc -> {
+            IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+            mc.stop();
+        });
     }
 
     /** The three dragons, adult (100 days), side by side and facing the camera. */
