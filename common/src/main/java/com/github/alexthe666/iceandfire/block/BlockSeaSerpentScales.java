@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 import java.util.function.Consumer;
+import com.github.alexthe666.iceandfire.item.BlockItemWithTooltip;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.Item;
@@ -17,7 +18,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 
-public class BlockSeaSerpentScales extends Block {
+public class BlockSeaSerpentScales extends Block implements BlockItemWithTooltip.Tooltip {
     ChatFormatting color;
     String name;
 
@@ -34,7 +35,8 @@ public class BlockSeaSerpentScales extends Block {
         this.name = name;
     }
 
-    // 26.x: blocks have no tooltips (kept for the item)
+    // 26.x: blocks have no tooltips, the item asks for it (BlockItemWithTooltip)
+    @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
         tooltip.accept(Component.translatable("sea_serpent." + name).withStyle(color));
     }

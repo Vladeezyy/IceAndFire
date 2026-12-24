@@ -24,6 +24,10 @@ public class EntitySheepAIFollowCyclops extends Goal {
 
     @Override
     public boolean canUse() {
+        // every animal of a feared or herded kind has this goal: look for a cyclops about once a second, not every other tick
+        if (this.childAnimal.getRandom().nextInt(reducedTickDelay(20)) != 0) {
+            return false;
+        }
         List<EntityCyclops> list = this.childAnimal.level().getEntitiesOfClass(EntityCyclops.class, this.childAnimal.getBoundingBox().inflate(16.0D, 8.0D, 16.0D));
         EntityCyclops cyclops = null;
         double d0 = Double.MAX_VALUE;
@@ -50,7 +54,8 @@ public class EntitySheepAIFollowCyclops extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (this.cyclops.isAlive()) {
+        // the original stopped while the cyclops lived: the goal started again with a new path search every other tick
+        if (!this.cyclops.isAlive()) {
             return false;
         } else {
             final double d0 = this.childAnimal.distanceToSqr(this.cyclops);
