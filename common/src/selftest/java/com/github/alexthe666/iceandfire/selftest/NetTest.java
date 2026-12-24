@@ -41,6 +41,10 @@ public class NetTest {
             NetTestHydra.onLogin(player);
             return;
         }
+        if (MODE.equals("server") && NetTestFlight.ACTIVE && joined instanceof ServerPlayer player) {
+            NetTestFlight.onLogin(player);
+            return;
+        }
         if (MODE.equals("server") && joined instanceof ServerPlayer player) {
             rider = player;
             serverTicks = 0;
@@ -50,6 +54,10 @@ public class NetTest {
     public static void onLogout(net.minecraft.world.entity.player.Player player) {
         if (MODE.equals("server") && NetTestHydra.ACTIVE) {
             NetTestHydra.onLogout(player);
+            return;
+        }
+        if (MODE.equals("server") && NetTestFlight.ACTIVE) {
+            NetTestFlight.onLogout(player);
             return;
         }
         if (MODE.equals("server") && player == rider) {
@@ -99,6 +107,10 @@ public class NetTest {
     public static void onServerTick(net.minecraft.server.MinecraftServer server) {
         if (NetTestHydra.ACTIVE) {
             NetTestHydra.serverTick(server);
+            return;
+        }
+        if (NetTestFlight.ACTIVE) {
+            NetTestFlight.serverTick(server);
             return;
         }
         if (serverTicks < 0 || rider == null) {
@@ -268,7 +280,7 @@ public class NetTest {
             tickMsMax = Math.max(tickMsMax, ms);
             clientTicks++;
             if (mc.player == null || mc.level == null || mc.getConnection() == null) {
-                if (NetTestHydra.ACTIVE && NetTestHydra.Client.offline(mc)) {
+                if (NetTestHydra.ACTIVE && NetTestHydra.Client.offline(mc) || NetTestFlight.ACTIVE && NetTestFlight.Client.offline(mc)) {
                     return;
                 }
                 // --quickPlayMultiplayer does not always join (seen on macOS): after 10 s on the title screen join from here
@@ -305,6 +317,10 @@ public class NetTest {
             }
             if (NetTestHydra.ACTIVE) {
                 NetTestHydra.Client.tick(mc);
+                return;
+            }
+            if (NetTestFlight.ACTIVE) {
+                NetTestFlight.Client.tick(mc);
                 return;
             }
             if (riddenTicks < 0) {

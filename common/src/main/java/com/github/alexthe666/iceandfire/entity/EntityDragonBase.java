@@ -2261,6 +2261,18 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     /**
+     * The rider's forward key on both sides. Since 1.21.2 the server gets only the pressed keys of a rider and its
+     * {@code zza} stays 0: the dragon hovered on the server while it flew forward on the rider's client.
+     */
+    private static float riderForward(final LivingEntity rider) {
+        if (rider instanceof net.minecraft.server.level.ServerPlayer player) {
+            final net.minecraft.world.entity.player.Input input = player.getLastClientInput();
+            return input.forward() == input.backward() ? 0 : input.forward() ? 1 : -1;
+        }
+        return rider.zza;
+    }
+
+    /**
      * Rider logic from {@link IafDragonLogic#updateDragonServer()} <br>
      * Updates when rider is onboard
      */
@@ -2297,7 +2309,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                 }
             }
             if (isFlying() || isHovering()) {
-                if (rider.zza > 0) {
+                if (riderForward(rider) > 0) {
                     this.setFlying(true);
                     this.setHovering(false);
                 } else {
@@ -2648,7 +2660,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             extraY += getRideHeightBase() * 0.6f;
         } else {
             // Extra height when walking, reduces model clipping
-            if (rider != null && rider.zza > 0) {
+            if (rider != null && riderForward(rider) > 0) {
                 final float MAX_RAISE_HEIGHT = 1.1f * linearFactor + getRideHeightBase() * 0.1f;
                 riderWalkingExtraY = Math.min(MAX_RAISE_HEIGHT, riderWalkingExtraY + 0.1f);
             } else {
