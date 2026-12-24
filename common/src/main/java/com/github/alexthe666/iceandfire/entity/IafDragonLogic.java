@@ -65,6 +65,11 @@ public class IafDragonLogic {
         if (dragon.blockBreakCounter <= 0) {
             dragon.blockBreakCounter = IafConfig.dragonBreakBlockCooldown;
         }
+        // Since 1.21.2 the server runs no AI step (customServerAiStep) of a mob steered by a player: a ridden dragon stopped
+        // breaking the blocks around it and could not take off under a tree or a ledge
+        if (!dragon.isEffectiveAi() && !dragon.isNoAi()) {
+            dragon.breakBlocks(false);
+        }
         dragon.updateBurnTarget();
         if (dragon.isOrderedToSit()) {
             if (dragon.getCommand() != 1 || dragon.getControllingPassenger() != null)
