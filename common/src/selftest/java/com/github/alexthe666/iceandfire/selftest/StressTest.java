@@ -90,6 +90,9 @@ public class StressTest {
                 return;
             }
             int t = tick - phaseStart;
+            if (t > 40 && t < 1900) {
+                watchDragons(level);
+            }
             if (t == 1) {
                 arena(level, true);
             } else if (t == 40) {
@@ -237,6 +240,28 @@ public class StressTest {
     }
 
     private static int dragonsBefore = -1;
+    /** Dragons a gorgon turned to stone after the first count: removed without a death, as in the original */
+    private static int petrified;
+    private static final java.util.Map<java.util.UUID, EntityDragonBase> WATCHED = new java.util.HashMap<>();
+
+    /** Tells how a dragon left the level: unloaded with its chunk, turned to stone (a statue in its place) or removed by something else */
+    private static void watchDragons(ServerLevel level) {
+        WATCHED.values().removeIf(dragon -> {
+            Entity.RemovalReason reason = dragon.getRemovalReason();
+            if (reason != null && reason.shouldDestroy()) {
+                boolean stone = !level.getEntitiesOfClass(com.github.alexthe666.iceandfire.entity.EntityStoneStatue.class, dragon.getBoundingBox().inflate(3)).isEmpty();
+                if (stone && dragonsBefore >= 0) {
+                    petrified++;
+                }
+                IceAndFire.LOGGER.info("[stress] dragon {} removed at tick {}: {}, {}", dragon.getUUID(), tick, reason, stone ? "turned to stone" : "no statue");
+            }
+            return reason != null;
+        });
+        if (tick % 5 == 0) {
+            dragons(level).forEach(dragon -> WATCHED.put(dragon.getUUID(), dragon));
+        }
+    }
+
     private static final java.util.Map<java.util.UUID, String> LAST_SEEN = new java.util.HashMap<>();
 
     /**
@@ -264,7 +289,7 @@ public class StressTest {
         });
         LAST_SEEN.clear();
         dragons.forEach(dragon -> LAST_SEEN.put(dragon.getUUID(), String.format("%s at %.0f %.0f %.0f, health %.1f, alive %s, ticking %s", BuiltInRegistries.ENTITY_TYPE.getKey(dragon.getType()).getPath(), dragon.getX(), dragon.getY(), dragon.getZ(), dragon.getHealth(), dragon.isAlive(), level.isPositionEntityTicking(dragon.blockPosition()))));
-        check("dragon parts " + when, orphans == 0 && tooMany == 0 && withAllParts >= ticking && dragons.size() == dragonsBefore,
+        check("dragon parts " + when, orphans == 0 && tooMany == 0 && withAllParts >= ticking && dragons.size() == dragonsBefore - petrified,
             dragons.size() + " dragons (" + ticking + " ticking, " + withAllParts + " with 10 parts, " + tooMany + " with more), "
                 + parts.size() + " parts, " + orphans + " without a dragon");
     }
