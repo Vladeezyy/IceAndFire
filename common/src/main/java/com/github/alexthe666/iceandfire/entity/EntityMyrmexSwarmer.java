@@ -135,9 +135,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.getSummonerUUID() == null) {
-            compound.putString("SummonerUUID", "");
-        } else {
+        if (this.getSummonerUUID() != null) {
             compound.putString("SummonerUUID", this.getSummonerUUID().toString());
         }
         compound.putInt("SummonTicks", this.getTicksAlive());
@@ -147,10 +145,8 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        String s = "";
-        if (compound.hasUUID("SummonerUUID")) {
-            s = compound.getString("SummonerUUID");
-        }
+        // a string: the original asked hasUUID, which is never true for it, and the summoner was lost on every reload
+        String s = compound.getString("SummonerUUID");
         if (!s.isEmpty()) {
             try {
                 this.setSummonerID(UUID.fromString(s));

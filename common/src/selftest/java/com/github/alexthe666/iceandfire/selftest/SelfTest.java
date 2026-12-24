@@ -116,7 +116,10 @@ public class SelfTest {
                 case 250 -> auditChunks(level, true);
                 case 260 -> items(level);
                 case 270 -> wormLandPath(level);
-                case 272 -> groundBlast(level);
+                case 272 -> {
+                    groundBlast(level);
+                    saveAndLoad(level);
+                }
                 case 273 -> {
                     auditFixes(level);
                     auditChunks(level, false);
@@ -254,6 +257,17 @@ public class SelfTest {
         } catch (RuntimeException e) {
             check("death worm follows a path on land", false, detail + ": " + e);
         }
+    }
+
+    /** A summoned swarmer still knows its summoner after its chunk is loaded again */
+    private static void saveAndLoad(ServerLevel level) {
+        var swarmer = com.github.alexthe666.iceandfire.entity.IafEntityRegistry.MYRMEX_SWARMER.get();
+        var summoned = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        var summonedCopy = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        java.util.UUID summoner = java.util.UUID.randomUUID();
+        summoned.setSummonerID(summoner);
+        summonedCopy.load(summoned.saveWithoutId(new CompoundTag()));
+        check("a summoned myrmex swarmer keeps its summoner through NBT", summoner.equals(summonedCopy.getSummonerUUID()), summonedCopy.getSummonerUUID());
     }
 
     /** CurseForge report 2026-11-05: the bite of a death worm. A ServerExplosion computes its blocks once: with Lithium a second call throws. */
