@@ -485,4 +485,5 @@ Not checked / open:
   stands in one at z -11. Now it waits for all six, as on 1.21.1.
 - Released 2026-12-24 for 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3: GitHub pre-releases v2.1.13-beta.19+<mc>, CurseForge files
   (fabric/neoforge) 10573247/10573249, 10573251/10573254, 10573256/10573257, 10573258/10573260, 10573261/10573262. CI green on every
-  branch (self-test NeoForge/Fabric: 83/82, 88/87, 89/87, 88/87, 89/88, 26.4 90/89). 26.4 waits for the release of Rampart 1.1.0+26.4.
+  branch (self-test NeoForge/Fabric: 83/82, 88/87, 89/87, 88/87, 89/88, 26.4 90/89). 26.4 the same day, files
+  10573312/10573313, after Rampart v1.1.0+26.4 (10573306/10573307).
