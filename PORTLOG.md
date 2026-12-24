@@ -266,3 +266,35 @@ NetTest scene (dedicated server + real client): after the dragon flight the play
   isSunBurnTick() in Mob`), the new one passes the self-test 84/84. Fabric and NeoForge compile on 1.21.11, 26.1.2,
   26.2 and 26.3.
 - Released as 2.1.13-beta.18 on 1.21.11 and 26.x (1.21.1 stays on beta.17): GitHub pre-releases `v2.1.13-beta.18+<mc>`, CurseForge files (Fabric/NeoForge) 1.21.11 10007091/10007107; 26.1.2 10007140/10007156; 26.2 10007176/10007189; 26.3 10007193/10007236.
+
+## Unreleased (2026-12-24): ridden dragons, code audit
+
+- CurseForge report 2026-12-24 (ash_m0use): a dragon does not take off with a rider, or flies straight on and cannot be
+  brought up or down. Version and loader not given; three causes, each reproduced with a real client on a dedicated
+  server (`IAF_NETTEST=flight tools/nettest.sh`: three dragon kinds, from the ground and in the air, the keys pressed as
+  the keyboard does it):
+  - 1.21.2 and newer: a ridden dragon broke no blocks (the server runs no AI step for a mob steered by a player, and
+    the block breaking was in it), so it hung under leaves, dirt and ledges: 2.8 blocks up in 60 ticks under a roof of leaves
+    and dirt, now 22-24. `IafDragonLogic.updateDragonServer` calls it for a ridden dragon.
+  - 1.21.2 and newer: the server read the rider's `zza`, always 0 there, and thought the dragon hovers (0 of 35 ticks of
+    forward flight seen, now 35). It reads `ServerPlayer.getLastClientInput()`.
+  - Fabric 1.21.1: X (down) is also vanilla's "load toolbar" key and only one of two mappings on a key gets the press.
+    `KeyMappingMixin` passes it on. The keys also act only on the player's own mount now.
+- Audit:
+  - 1.21.5 and newer: dragon and sea serpent scale blocks lost the tooltip with their colour (blocks have no tooltip
+    method any more): `BlockItemWithTooltip`.
+  - NeoForge 1.21.11 and newer: `NeoForgeTransfer` kept every item handler a hopper had asked, with its block entity
+    and level, for good (a weak map whose values hold the keys). Self-test: 20 of 20 left before, 0 after.
+  - Every version: the buttons of the myrmex staff screens were never drawn (`addWidget`, as in the original) and were built
+    anew every frame. Drawn now, built when the hive or the page changes; the client scene checks both screens.
+  - Every version: the title screen downloaded the splash texts on the render thread without a read timeout. Now in the
+    background, the mod's own list until it is there.
+  - Every version: every sheep-like animal searched for a cyclops every other tick, and the follow goal stopped while
+    the cyclops lived (a new path search every other tick); an idle myrmex soldier searched its whole follow range every
+    other tick. Once a second / twice a second now.
+  - Every version: the cost tooltip of the bestiary lectern was made and never drawn (as in the original).
+- Left as in the original: the tackle of a ridden dragon only exists on
+  the client (no damage); the dragon view key switches every tick while held.
+- Tests (macOS, 2026-12-24): flight test 39 checks, 0 failed, on 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.4 on both loaders; two runs
+  (26.3 and 26.1.2 Fabric) stopped at "a right click mounts it": the player had picked up the drops of the broken roof,
+  and a dragon is mounted with an empty hand only. The test empties the inventory now.

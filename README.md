@@ -1,4 +1,4 @@
-# Ice and Fire for NeoForge and Fabric (Minecraft 1.21.1 – 26.3)
+# Ice and Fire for NeoForge and Fabric (Minecraft 1.21.1 – 26.4)
 
 Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) by Alexthe666 and TheBv
 (version 2.1.13, Forge 1.20.1) to NeoForge and Fabric. Beta.
@@ -10,6 +10,7 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
 | 26.1.2 | 26.1.2.121+ | API 0.155.3+ | `mc/26.1.2` |
 | 26.2 | 26.2.0.93+ | API 0.161.0+ | `mc/26.2` |
 | 26.3 | 26.3.0.99+ | API 0.165.0+ | `mc/26.3` |
+| 26.4 | 26.4.0.34-beta+ | loader 0.20.1+, API 0.169.4+ | `mc/26.4` |
 
 - One jar per Minecraft version and loader ([releases](../../releases)): `iceandfire-<loader>-<version>+<minecraft>.jar`.
 - Requires [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0+ (Citadel's model and animation classes, ported) for the
@@ -30,6 +31,8 @@ Please report bugs of this port here, not to the original author.
 - Dragon horn did nothing when the click hit a dragon part ([#5196](https://github.com/AlexModGuy/Ice_and_Fire/issues/5196)).
 - Hippogryphs and griffins stuck in the air with folded wings ([#5064](https://github.com/AlexModGuy/Ice_and_Fire/issues/5064), [#5251](https://github.com/AlexModGuy/Ice_and_Fire/issues/5251)).
 - Amphitheres sitting in the air after the rider gets off ([#5157](https://github.com/AlexModGuy/Ice_and_Fire/issues/5157)).
+- The buttons of the myrmex staff screens (establish a room, delete a room, breeding, pages) worked but were never drawn.
+- The main menu waited for a download on the render thread: a slow network froze the game at the title screen.
 - Skin showing through helmets ([#5112](https://github.com/AlexModGuy/Ice_and_Fire/issues/5112)).
 - Health above 1024 in the config silently capped by Minecraft: the config says so, the log warns ([#5369](https://github.com/AlexModGuy/Ice_and_Fire/issues/5369)).
 - Summoning crystal state shared by all players.
