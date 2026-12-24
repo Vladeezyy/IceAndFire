@@ -4,7 +4,6 @@ import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityReference;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.server.level.ServerLevel;
@@ -144,9 +143,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     @Override
     public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
-        if (this.getSummonerUUID() == null) {
-            compound.putString("SummonerUUID", "");
-        } else {
+        if (this.getSummonerUUID() != null) {
             compound.putString("SummonerUUID", this.getSummonerUUID().toString());
         }
         compound.putInt("SummonTicks", this.getTicksAlive());
@@ -156,10 +153,8 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     @Override
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        String s = "";
-        if (compound.read("SummonerUUID", UUIDUtil.CODEC).isPresent()) {
-            s = compound.getStringOr("SummonerUUID", "");
-        }
+        // a string: the original asked for a binary UUID, which it never is, and the summoner was lost on every reload
+        String s = compound.getStringOr("SummonerUUID", "");
         if (!s.isEmpty()) {
             try {
                 this.setSummonerID(UUID.fromString(s));
