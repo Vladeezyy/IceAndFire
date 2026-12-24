@@ -107,15 +107,20 @@ Collected from open issues of `AlexModGuy/Ice_and_Fire` (sorted by reactions and
     the cyclops lived (a new path search every other tick); an idle myrmex soldier searched its whole follow range every
     other tick. Once a second / twice a second now.
   - Every version: the cost tooltip of the bestiary lectern was made and never drawn (as in the original).
+  - Every version: a swarm summoned with the myrmex swarm item forgot its summoner when its chunk was loaded again (written as a
+    string, read only if it is a binary UUID, as in the original): it neither followed nor defended the player.
 - Left as in the original: the tackle of a ridden dragon only exists on
   the client (no damage); the dragon view key switches every tick while held.
 - Tests (macOS, 2026-12-24): flight test 39 checks, 0 failed, on every version from 1.21.1 to 26.4 on both loaders. The first runs
   on 26.3 and 26.1.2 Fabric stopped at "a right click mounts it": the player had picked up the drops of the broken roof, and
   a dragon is mounted with an empty hand only. The test empties the inventory now.
-- Self-test 0 failed: 1.21.1 NeoForge 82, Fabric 81; 1.21.11 86 / 85; 26.1.2 87 / 85; 26.2 86 / 85; 26.3 87 / 86; 26.4 88 / 87.
+- Self-test 0 failed: 1.21.1 NeoForge 83, Fabric 81; 1.21.11 86 / 87; 26.1.2 89 / 85; 26.2 86 / 87; 26.3 89 / 86; 26.4 90 / 89 (the loader
+  with the lower count ran before the save/load checks were added, except on 26.4).
   The generation step orders its chunks with tickets and waits across ticks: a blocking `getChunk` of the first far
   chunk took 10-60 s in one tick, and the watchdog stopped 1.21.1 NeoForge twice on the busy Mac. Hives are counted near the
   test's hive only (the world generates its own meanwhile).
+- The stress test tells how each dragon left the arena. Gorgons among its creatures turn dragons to stone without a death
+  event (as in the original): such a dragon counted as lost on the disk in one run, now it is told apart (seen in 4 of 4 runs).
 
 ## 2.1.13-beta.17 (2026-12-02, every version, Fabric): villagers never became scribes
 
