@@ -767,7 +767,7 @@ public class SelfTest {
         level.addFreshEntity(near);
         made.add(near);
         var close = goal.search();
-        check("wild dragon searches mobs 32 blocks up and down", deep == null && close == near, "below " + deep + ", near " + close);
+        check("wild dragon searches mobs 32 blocks up and down", deep == null && close == near, "below " + deep + ", near " + close + ", entity ticking " + level.isPositionEntityTicking(at));
 
         // myrmex: a target in an unloaded chunk is used as it is (grounding it loaded the chunk on the server thread)
         var worker = IafEntityRegistry.MYRMEX_WORKER.get().create(level);
