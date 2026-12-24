@@ -107,7 +107,7 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public Item spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         // 26.x: eggs have their own textures (no colors), entity types are registered before items
-        return new net.minecraft.world.item.SpawnEggItem(properties.spawnEgg(type.get()));
+        return new net.minecraft.world.item.SpawnEggItem(properties.spawns(type.get()));
     }
 
     @Override

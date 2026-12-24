@@ -1,4 +1,10 @@
 package com.github.alexthe666.iceandfire.item;
+import net.minecraft.world.item.ProjectileItem;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.Position;
+import net.minecraft.core.Direction;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 
@@ -11,7 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -25,10 +30,10 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class ItemHippogryphEgg extends Item {
+public class ItemHippogryphEgg extends Item implements ProjectileItem {
 
     public ItemHippogryphEgg() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/.stacksTo(1));
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)/*.tab(IceAndFire.TAB_ITEMS)*/.stacksTo(1));
     }
 
     public static ItemStack createEggStack(EnumHippogryphTypes parent1, EnumHippogryphTypes parent2) {
@@ -84,7 +89,19 @@ public class ItemHippogryphEgg extends Item {
             eggOrdinal = tag.getIntOr("EggOrdinal", 0);
         }
 
-        String type = EnumHippogryphTypes.values()[Mth.clamp(eggOrdinal, 0, EnumHippogryphTypes.values().length - 1)].name().toLowerCase();
+        String type = EnumHippogryphTypes.values()[IAFMath.clamp(eggOrdinal, 0, EnumHippogryphTypes.values().length - 1)].name().toLowerCase();
         tooltip.accept(Component.translatable("entity.iceandfire.hippogryph." + type).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** From a dispenser */
+    @Override
+    public @NotNull Projectile asProjectile(@NotNull Level level, @NotNull Position position, @NotNull ItemStack stack, @NotNull Direction direction) {
+        return new EntityHippogryphEgg(IafEntityRegistry.HIPPOGRYPH_EGG.get(), level, position.x(), position.y(), position.z(), stack);
+    }
+
+    /** Aimed a bit higher, as dispensers shot it before 1.20.5 */
+    @Override
+    public void shoot(Projectile projectile, double x, double y, double z, float power, float uncertainty) {
+        projectile.shoot(x, y + 0.1F, z, power, uncertainty);
     }
 }

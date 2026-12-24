@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -7,7 +8,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -26,7 +26,7 @@ public class BlockCharedPath extends net.minecraft.world.level.block.PathBlock {
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(MapColor.PLANT)
                 .pushReaction(PushReaction.POPPED)
-                .sound(dragonType != 1 ? SoundType.GRAVEL : SoundType.GLASS)
+                .sound(dragonType != 1 ? BlockSoundSets.GRAVEL : BlockSoundSets.GLASS)
                 .strength(0.6F)
                 .friction(dragonType != 1 ? 0.6F : 0.98F)
                 .randomTicks()

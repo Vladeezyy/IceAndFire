@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -10,7 +11,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -90,7 +90,7 @@ public class EntityMobSkull extends Animal implements IBlacklistedFromStatues, I
     }
 
     public EnumSkullType getSkullType() {
-        return EnumSkullType.values()[Mth.clamp(getEnumOrdinal(), 0, EnumSkullType.values().length - 1)];
+        return EnumSkullType.values()[IAFMath.clamp(getEnumOrdinal(), 0, EnumSkullType.values().length - 1)];
     }
 
     public void setSkullType(EnumSkullType skullType) {

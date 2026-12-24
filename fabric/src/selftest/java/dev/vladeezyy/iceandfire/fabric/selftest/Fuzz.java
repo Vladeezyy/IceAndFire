@@ -208,7 +208,8 @@ public final class Fuzz {
                         level.getChunk(500, 500);
                         safe("place structure", () -> {
                             try {
-                                server.getCommands().getDispatcher().execute("place structure " + id + " 8000 100 8000", server.createCommandSourceStack().withSuppressedOutput());
+                                var source = server.createCommandSourceStack().withSuppressedOutput();
+                                server.getCommands().parseBox().parse("place structure " + id + " 8000 100 8000", net.minecraft.commands.ParseContext.of(source)).unpack().executeAll(source, (context, success, result) -> {});
                             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException notHere) {
                                 IceAndFire.LOGGER.info("[fuzz] {}: {}", what, notHere.getMessage()); // the biome or the ground: no bug
                             }

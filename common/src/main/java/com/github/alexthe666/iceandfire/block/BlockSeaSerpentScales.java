@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 
@@ -9,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,7 +26,7 @@ public class BlockSeaSerpentScales extends Block {
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(MapColor.STONE)
                 .strength(30F, 500F)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .requiresCorrectToolForDrops()
         );
 

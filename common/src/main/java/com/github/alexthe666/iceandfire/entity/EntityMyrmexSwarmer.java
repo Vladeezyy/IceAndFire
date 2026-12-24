@@ -102,7 +102,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
     @Override

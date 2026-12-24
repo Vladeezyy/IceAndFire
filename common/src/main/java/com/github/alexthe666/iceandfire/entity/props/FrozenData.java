@@ -54,7 +54,7 @@ public class FrozenData {
 
     public void setFrozen(final LivingEntity target, int duration) {
         if (!isFrozen) {
-            target.playSound(SoundEvents.GLASS_PLACE, 1, 1);
+            target.playSound(SoundEvents.GLASS.placeSound().orElseThrow().value(), 1, 1);
         }
 
         frozenTicks = duration;
@@ -73,7 +73,7 @@ public class FrozenData {
                     0, 0, 0);
         }
 
-        entity.playSound(SoundEvents.GLASS_BREAK, 3, 1);
+        entity.playSound(SoundEvents.GLASS.breakSound().orElseThrow().value(), 3, 1);
 
         isFrozen = false;
         frozenTicks = 0;

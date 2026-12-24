@@ -178,11 +178,6 @@ public class EntityDreadScuttler extends EntityDreadMob implements IAnimatedEnti
     public void setInWeb() {
     }
 
-    @Override
-    public boolean canBeAffected(MobEffectInstance potioneffectIn) {
-        return potioneffectIn.getEffect() != MobEffects.POISON && super.canBeAffected(potioneffectIn);
-    }
-
     public boolean isBesideClimbableBlock() {
         return (this.entityData.get(CLIMBING).byteValue() & 1) != 0;
     }

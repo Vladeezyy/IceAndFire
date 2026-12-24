@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -41,7 +41,7 @@ public class BlockPodium extends BaseEntityBlock {
                 .noOcclusion()
                 .dynamicShape()
                 .strength(2.0F)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
         );
     }
 

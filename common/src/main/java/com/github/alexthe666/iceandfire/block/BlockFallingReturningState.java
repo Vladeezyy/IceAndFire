@@ -1,4 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -7,7 +9,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FallingBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -22,7 +23,7 @@ public class BlockFallingReturningState extends FallingBlock {
     public Item itemBlock;
     private final BlockState returnState;
 
-    public BlockFallingReturningState(float hardness, float resistance, SoundType sound, MapColor color, BlockState revertState) {
+    public BlockFallingReturningState(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, MapColor color, BlockState revertState) {
         super(
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(color)
@@ -36,7 +37,7 @@ public class BlockFallingReturningState extends FallingBlock {
     }
 
     @SuppressWarnings("deprecation")
-    public BlockFallingReturningState(float hardness, float resistance, SoundType sound, boolean slippery, MapColor color, BlockState revertState) {
+    public BlockFallingReturningState(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, boolean slippery, MapColor color, BlockState revertState) {
         super(
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(color)

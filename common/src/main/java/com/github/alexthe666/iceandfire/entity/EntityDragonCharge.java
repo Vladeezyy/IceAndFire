@@ -101,7 +101,7 @@ public abstract class EntityDragonCharge extends Fireball implements IDragonProj
                 }
                 if (shootingEntity != null && shootingEntity instanceof EntityDragonBase) {
                     EntityDragonBase dragon = (EntityDragonBase) shootingEntity;
-                    if (dragon.isAlliedTo(entity) || dragon.is(entity) || dragon.isPart(entity)) {
+                    if (dragon.isAlliedTo(entity) || dragon == entity || dragon.isPart(entity)) {
                         return;
                     }
                 }
@@ -115,8 +115,8 @@ public abstract class EntityDragonCharge extends Fireball implements IDragonProj
                     }
                     this.remove(RemovalReason.DISCARDED);
                 }
-                if (entity != null && !(entity instanceof IDragonProjectile) && !entity.is(shootingEntity)) {
-                    if (shootingEntity != null && (entity.is(shootingEntity) || (shootingEntity instanceof EntityDragonBase && entity instanceof TamableAnimal && ((EntityDragonBase) shootingEntity).getOwner() == ((TamableAnimal) entity).getOwner()))) {
+                if (entity != null && !(entity instanceof IDragonProjectile) && !EntityMutlipartPart.isOrPartOf(entity, shootingEntity)) {
+                    if (shootingEntity != null && (EntityMutlipartPart.isOrPartOf(entity, shootingEntity) || (shootingEntity instanceof EntityDragonBase && entity instanceof TamableAnimal && ((EntityDragonBase) shootingEntity).getOwner() == ((TamableAnimal) entity).getOwner()))) {
                         return;
                     }
                     if (shootingEntity instanceof EntityDragonBase) {

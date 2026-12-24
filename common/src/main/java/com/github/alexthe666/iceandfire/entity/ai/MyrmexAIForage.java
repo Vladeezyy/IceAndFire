@@ -119,7 +119,7 @@ public class MyrmexAIForage extends Goal {
                     block.getBlock();
                     // Routine to break block and add item to myrmex
                     List<ItemStack> drops = Block.getDrops(block, (ServerLevel) this.myrmex.level(), this.targetBlock,
-                        this.myrmex.level().getBlockEntity(targetBlock)); // use the old method until it gets removed, for
+                        this.myrmex.level().getBlockEntity(targetBlock), null, ItemStack.EMPTY); // use the old method until it gets removed, for
                     // backward compatibility
                     if (!drops.isEmpty()) {
                         this.myrmex.level().destroyBlock(this.targetBlock, false);

@@ -157,7 +157,7 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
 
             if (state.is(Blocks.WATER) && getRandom().nextInt(500) == 0) {
                 level().setBlockAndUpdate(blockPosition(), IafBlockRegistry.EGG_IN_ICE.get().defaultBlockState());
-                level().playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.GLASS_BREAK, getSoundSource(), 2.5F, 1.0F, false);
+                level().playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.GLASS.breakSound().orElseThrow().value(), getSoundSource(), 2.5F, 1.0F, false);
 
                 if (level().getBlockEntity(blockPosition()) instanceof TileEntityEggInIce eggInIce) {
                     eggInIce.type = getEggType();

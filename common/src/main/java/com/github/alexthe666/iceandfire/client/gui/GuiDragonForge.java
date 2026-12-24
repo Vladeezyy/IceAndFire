@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.client.gui;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 import net.minecraft.world.item.crafting.RecipeHolder;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -35,7 +35,7 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor pGuiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor pGuiGraphics) {
         Font font = this.minecraft.font;
         if (tileFurnace != null) {
             String s = I18n.get("block.iceandfire.dragonforge_" + DragonType.getNameFromInt(dragonType) + "_core");
@@ -54,8 +54,8 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor pGuiGraphics) {
+        super.extractBackground(pGuiGraphics);
         Identifier texture = TEXTURE_FIRE;
         if (dragonType == 0) {
             texture = TEXTURE_FIRE;
@@ -67,9 +67,9 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
 
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        pGuiGraphics.blit(GuiPipeline.TEXTURED, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
         int i1 = this.getCookTime(126);
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, k + 12, l + 23, (float) (0), (float) (166), i1, 38, 256, 256);
+        pGuiGraphics.blit(GuiPipeline.TEXTURED, texture, k + 12, l + 23, (float) (0), (float) (166), i1, 38, 256, 256);
     }
 
     private int getCookTime(int p_175381_1_) {
@@ -88,9 +88,8 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(pGuiGraphics, mouseX, mouseY, partialTicks);
-        this.extractTooltip(pGuiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor pGuiGraphics) {
+        super.extractRenderState(pGuiGraphics);
     }
 
 }

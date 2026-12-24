@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.client.gui.bestiary;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.IafConfig;
@@ -98,11 +98,11 @@ public class GuiBestiary extends Screen {
             if ((this.index ? this.indexPages > 0 : this.pageType != null)) {
                 if (this.index) {
                     this.indexPages--;
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(IafSoundRegistry.BESTIARY_PAGE, 1.0F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(IafSoundRegistry.BESTIARY_PAGE)));
                 } else {
                     if (this.bookPages > 0) {
                         this.bookPages--;
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(IafSoundRegistry.BESTIARY_PAGE, 1.0F));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(IafSoundRegistry.BESTIARY_PAGE)));
                     } else {
                         this.index = true;
                     }
@@ -114,10 +114,10 @@ public class GuiBestiary extends Screen {
             if ((this.index ? this.indexPages < this.indexPagesTotal - 1 : this.pageType != null && this.bookPages < this.pageType.pages)) {
                 if (this.index) {
                     this.indexPages++;
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(IafSoundRegistry.BESTIARY_PAGE, 1.0F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(IafSoundRegistry.BESTIARY_PAGE)));
                 } else {
                     this.bookPages++;
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(IafSoundRegistry.BESTIARY_PAGE, 1.0F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(IafSoundRegistry.BESTIARY_PAGE)));
                 }
             }
         });
@@ -133,7 +133,7 @@ public class GuiBestiary extends Screen {
                                 + EnumBestiaryPages.values()[allPageTypes.get(i).ordinal()].toString().toLowerCase()),
                         (p_214132_1_) -> {
                             if (this.indexButtons.get(id - 2) != null && allPageTypes.get(id - 2) != null) {
-                                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(IafSoundRegistry.BESTIARY_PAGE, 1.0F));
+                                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(IafSoundRegistry.BESTIARY_PAGE)));
                                 this.index = false;
                                 this.bookPages = 0;
                                 this.pageType = allPageTypes.get(id - 2);
@@ -146,13 +146,13 @@ public class GuiBestiary extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor ms) {
         // 26.x: Screen draws the background (extractBackground) before this; a second call blurs twice and throws
         for (Renderable widget : this.renderables) {
             if (widget instanceof IndexPageButton) {
                 IndexPageButton button = (IndexPageButton) widget;
                 button.active = index;
-                button.visible = index;
+                button.setVisible(index);
             }
 
         }
@@ -161,10 +161,10 @@ public class GuiBestiary extends Screen {
         }
         int cornerX = (width - X) / 2;
         int cornerY = (height - Y) / 2;
-        ms.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cornerX, cornerY, (float) (0), (float) (0), X, Y, 390, 390);
+        ms.blit(GuiPipeline.TEXTURED, TEXTURE, cornerX, cornerY, (float) (0), (float) (0), X, Y, 390, 390);
                 // Screen#render would draw the background a second time (and blur twice, which throws in 1.21)
         for (Renderable renderable : this.renderables) {
-            renderable.extractRenderState(ms, mouseX, mouseY, partialTicks);
+            renderable.extractRenderState(ms);
         }
         ms.pose().pushMatrix();
         ms.pose().translate((float) (cornerX), (float) (cornerY));
@@ -178,7 +178,7 @@ public class GuiBestiary extends Screen {
             ms.text(font, "" + pageRight, (int) ((float) centerX), (int) ((float) (centerY - (Y * 0.13))), net.minecraft.util.ARGB.opaque(0X303030), false);
         }
         ms.pose().popMatrix();
-        this.renderables.forEach((widget -> widget.extractRenderState(ms, mouseX, mouseY, partialTicks)));
+        this.renderables.forEach((widget -> widget.extractRenderState(ms)));
             }
 
     public void drawPerPage(GuiGraphicsExtractor ms, int bookPages) {
@@ -951,7 +951,7 @@ public class GuiBestiary extends Screen {
     public void drawImage(GuiGraphicsExtractor ms, Identifier texture, int x, int y, int u, int v, int width, int height, float scale) {
         ms.pose().pushMatrix();
         ms.pose().scale((float) (scale / 512F), (float) (scale / 512F));
-        ms.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, (float) (u), (float) (v), width, height, 512, 512);
+        ms.blit(GuiPipeline.TEXTURED, texture, x, y, (float) (u), (float) (v), width, height, 512, 512);
         ms.pose().popMatrix();
     }
 

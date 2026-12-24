@@ -663,7 +663,7 @@ public class EntityCockatrice extends TamableAnimal implements IAnimatedEntity, 
         List<EntityCockatrice> list = level().getEntitiesOfClass(EntityCockatrice.class, this.getBoundingBox().expandTowards(dist, dist, dist));
         int i = 0;
         for (EntityCockatrice cockatrice : list) {
-            if (!cockatrice.is(this) && cockatrice.getTarget() != null && cockatrice.getTarget() == this.getTarget()) {
+            if (cockatrice != this && cockatrice.getTarget() != null && cockatrice.getTarget() == this.getTarget()) {
                 boolean bothLooking = EntityGorgon.isEntityLookingAt(cockatrice, cockatrice.getTarget(), VIEW_RADIUS) && EntityGorgon.isEntityLookingAt(cockatrice.getTarget(), cockatrice, VIEW_RADIUS);
                 if (bothLooking) {
                     i++;

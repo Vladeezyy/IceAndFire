@@ -1,11 +1,12 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -16,17 +17,17 @@ import org.jetbrains.annotations.NotNull;
 public class BlockDreadBase extends BlockGeneric implements IDragonProof, IDreadBlock {
     public static final BooleanProperty PLAYER_PLACED = BooleanProperty.create("player_placed");
 
-/*    public BlockDreadBase(float hardness, float resistance, SoundType sound) {
+/*    public BlockDreadBase(float hardness, float resistance, ResourceKey<BlockSoundSet> sound) {
         super(hardness, resistance, sound);
         this.registerDefaultState(this.stateDefinition.any().setValue(PLAYER_PLACED, Boolean.FALSE));
     }
 
-    public BlockDreadBase(float hardness, float resistance, SoundType sound, boolean slippery) {
+    public BlockDreadBase(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, boolean slippery) {
         super(hardness, resistance, sound, slippery);
         this.registerDefaultState(this.stateDefinition.any().setValue(PLAYER_PLACED, Boolean.FALSE));
     }*/
 
-    public static BlockDreadBase builder(float hardness, float resistance, SoundType sound, MapColor color, NoteBlockInstrument instrument, boolean ignited) {
+    public static BlockDreadBase builder(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, MapColor color, NoteBlockInstrument instrument, boolean ignited) {
         Properties props = dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(color)
                 .sound(sound)

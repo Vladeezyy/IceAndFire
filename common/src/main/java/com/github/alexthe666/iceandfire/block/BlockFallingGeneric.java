@@ -1,10 +1,11 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import org.jetbrains.annotations.NotNull;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.FallingBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -15,7 +16,7 @@ public class BlockFallingGeneric extends FallingBlock {
 
     public Item itemBlock;
 
-/*    public BlockFallingGeneric(float hardness, float resistance, SoundType sound) {
+/*    public BlockFallingGeneric(float hardness, float resistance, ResourceKey<BlockSoundSet> sound) {
         super(
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .sound(sound)
@@ -24,7 +25,7 @@ public class BlockFallingGeneric extends FallingBlock {
     }
 
     @SuppressWarnings("deprecation")
-    public BlockFallingGeneric(float hardness, float resistance, SoundType sound, boolean slippery) {
+    public BlockFallingGeneric(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, boolean slippery) {
         super(
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .sound(sound)
@@ -33,7 +34,7 @@ public class BlockFallingGeneric extends FallingBlock {
         );
     }*/
 
-    public static BlockFallingGeneric builder(float hardness, float resistance, SoundType sound, MapColor color, NoteBlockInstrument instrument) {
+    public static BlockFallingGeneric builder(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, MapColor color, NoteBlockInstrument instrument) {
         BlockBehaviour.Properties props = dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(color)
                 .instrument(instrument)

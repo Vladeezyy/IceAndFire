@@ -1431,7 +1431,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
             return SurfaceType.NOT_PASSABLE;
         }
         final FluidState fluid = world.getFluidState(pos);
-        if (fluid != null && !fluid.isEmpty() && (fluid.getType() == Fluids.LAVA || fluid.getType() == Fluids.FLOWING_LAVA)) {
+        if (fluid != null && !fluid.isEmpty() && fluid.getType() == Fluids.LAVA) {
             return SurfaceType.NOT_PASSABLE;
         }
         if (isPassable(blockState, pos, parent)) {
@@ -1454,7 +1454,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
         }
 
         final FluidState fluid = world.getFluidState(pos);
-        if (fluid != null && !fluid.isEmpty() && (fluid.getType() == Fluids.LAVA || fluid.getType() == Fluids.FLOWING_LAVA)) {
+        if (fluid != null && !fluid.isEmpty() && fluid.getType() == Fluids.LAVA) {
             return SurfaceType.NOT_PASSABLE;
         }
 

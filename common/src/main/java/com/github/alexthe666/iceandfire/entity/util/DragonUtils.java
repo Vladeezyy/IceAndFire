@@ -150,7 +150,7 @@ public class DragonUtils {
                 if (onSameTeam(dragon, entity)) {
                     return false;
                 }
-                return entity != null && entity.isPickable() && entity instanceof LivingEntity && !entity.is(dragon) && !entity.isAlliedTo(dragon) && (!(entity instanceof IDeadMob) || !((IDeadMob) entity).isMobDead());
+                return entity != null && entity.isPickable() && entity instanceof LivingEntity && entity != dragon && !entity.isAlliedTo(dragon) && (!(entity instanceof IDeadMob) || !((IDeadMob) entity).isMobDead());
             }
         });
         double d2 = d1;
@@ -434,7 +434,7 @@ public class DragonUtils {
             }
         }
         if (owner1 != null && owner2 != null) {
-            return owner1.is(owner2);
+            return owner1 == owner2;
         }
         return def;
     }

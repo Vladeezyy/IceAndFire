@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 public class SlotLectern extends Slot {
 
     public SlotLectern(Container inv, int slotIndex, int xPosition, int yPosition) {
-        super(inv, slotIndex, xPosition, yPosition);
+        super(inv, slotIndex, xPosition, yPosition, Section.INPUT);
     }
 
     @Override

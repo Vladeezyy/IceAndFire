@@ -1,8 +1,8 @@
 package com.github.alexthe666.iceandfire.entity.tile;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
-import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.inventory.ContainerPodium;
 import com.github.alexthe666.iceandfire.item.ItemDragonEgg;
@@ -181,7 +181,7 @@ public class TileEntityPodium extends BaseContainerBlockEntity implements Worldl
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

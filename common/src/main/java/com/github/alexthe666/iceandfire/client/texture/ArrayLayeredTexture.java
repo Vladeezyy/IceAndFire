@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.client.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.ReloadableTexture;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -14,18 +14,17 @@ import java.util.List;
 
 /**
  * The first texture with the others alpha-blended over it (dragon skin + overlays, dragon armor pieces).
- * 26.x: a reloadable texture, loaded with TextureManager#registerAndLoad (register no longer loads).
+ * 26.4: a texture provider (TextureManager#registerProvider), read on the first use and on resource reloads.
  */
-public class ArrayLayeredTexture extends ReloadableTexture {
+public class ArrayLayeredTexture extends TextureProvider2d {
     public final List<String> layeredTextureNames;
 
-    public ArrayLayeredTexture(Identifier id, List<String> textureNames) {
-        super(id);
+    public ArrayLayeredTexture(List<String> textureNames) {
         this.layeredTextureNames = textureNames;
     }
 
     @Override
-    public @NotNull TextureContents loadContents(@NotNull ResourceManager manager) throws IOException {
+    public @NotNull TextureContents prepareState(@NotNull ResourceManager manager, @NotNull Identifier id) throws IOException {
         Iterator<String> iterator = this.layeredTextureNames.iterator();
         TextureContents base = TextureContents.load(manager, Identifier.parse(iterator.next()));
         NativeImage nativeimage = base.image();

@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -18,7 +19,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -228,7 +228,7 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
         }
 
         if (this.getSeveredHead() != -1 && this.getSeveredHead() < this.getHeadCount()) {
-            this.setSeveredHead(Mth.clamp(this.getSeveredHead(), 0, this.getHeadCount() - 1));
+            this.setSeveredHead(IAFMath.clamp(this.getSeveredHead(), 0, this.getHeadCount() - 1));
             regrowHeadCooldown++;
             if (regrowHeadCooldown >= 100) {
                 headDamageTracker[this.getSeveredHead()] = 0;
@@ -443,19 +443,19 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
     }
 
     public int getHeadCount() {
-        return Mth.clamp(this.entityData.get(HEAD_COUNT).intValue(), 1, HEADS);
+        return IAFMath.clamp(this.entityData.get(HEAD_COUNT).intValue(), 1, HEADS);
     }
 
     public void setHeadCount(int count) {
-        this.entityData.set(HEAD_COUNT, Mth.clamp(count, 1, HEADS));
+        this.entityData.set(HEAD_COUNT, IAFMath.clamp(count, 1, HEADS));
     }
 
     public int getSeveredHead() {
-        return Mth.clamp(this.entityData.get(SEVERED_HEAD).intValue(), -1, HEADS);
+        return IAFMath.clamp(this.entityData.get(SEVERED_HEAD).intValue(), -1, HEADS);
     }
 
     public void setSeveredHead(int count) {
-        this.entityData.set(SEVERED_HEAD, Mth.clamp(count, -1, HEADS));
+        this.entityData.set(SEVERED_HEAD, IAFMath.clamp(count, -1, HEADS));
     }
 
     @Override
@@ -469,11 +469,6 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
         } else {
             super.handleEntityEvent(id);
         }
-    }
-
-    @Override
-    public boolean canBeAffected(MobEffectInstance potioneffectIn) {
-        return potioneffectIn.getEffect() != MobEffects.POISON && super.canBeAffected(potioneffectIn);
     }
 
     public void onHitHead(float damage, int headIndex) {

@@ -32,18 +32,18 @@ public class ContainerDragonForge extends AbstractContainerMenu {
         } else if (IceAndFire.PROXY.getRefrencedTE() instanceof TileEntityDragonforge) {
             fireType = ((TileEntityDragonforge) IceAndFire.PROXY.getRefrencedTE()).fireType;
         }
-        this.addSlot(new Slot(furnaceInventory, 0, 68, 34));
-        this.addSlot(new Slot(furnaceInventory, 1, 86, 34));
+        this.addSlot(new Slot(furnaceInventory, 0, 68, 34, Slot.Section.INPUT));
+        this.addSlot(new Slot(furnaceInventory, 1, 86, 34, Slot.Section.INPUT));
         this.addSlot(new FurnaceResultSlot(playerInventory.player, furnaceInventory, 2, 148, 35));
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int k = 0; k < 9; ++k) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

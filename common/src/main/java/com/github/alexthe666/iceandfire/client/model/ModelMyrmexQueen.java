@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.client.model;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import dev.vladeezyy.rampart.animation.IAnimatedEntity;
 import dev.vladeezyy.rampart.client.model.AdvancedModelBox;
@@ -342,7 +343,7 @@ public class ModelMyrmexQueen extends ModelMyrmexBase {
         EntityMyrmexQueen myrmexQueen = (EntityMyrmexQueen) entity;
 
         if (myrmexQueen.getAnimation() == EntityMyrmexQueen.ANIMATION_EGG) {
-            int animationTick = Mth.clamp(myrmexQueen.getAnimationTick(), 0, 20);
+            int animationTick = IAFMath.clamp(myrmexQueen.getAnimationTick(), 0, 20);
             float swellToPi = (float) (animationTick / 20F * Math.PI);
             this.increaseScale(Body5, 0.5F * Math.abs(Mth.sin(swellToPi + 0.5F)));
             this.increaseScale(Tail1, 0.75F * Math.abs(Mth.sin(swellToPi)));

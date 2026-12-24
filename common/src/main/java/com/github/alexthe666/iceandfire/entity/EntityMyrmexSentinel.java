@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import java.util.Optional;
@@ -268,7 +269,7 @@ public class EntityMyrmexSentinel extends EntityMyrmexBase {
             float radius = 1.25F;
             float extraY = 0.35F;
             if (this.getAnimation() == ANIMATION_GRAB) {
-                int modTick = Mth.clamp(this.getAnimationTick(), 0, 10);
+                int modTick = IAFMath.clamp(this.getAnimationTick(), 0, 10);
                 radius = 3.25F - modTick * 0.2F;
                 extraY = modTick * 0.035F;
             }

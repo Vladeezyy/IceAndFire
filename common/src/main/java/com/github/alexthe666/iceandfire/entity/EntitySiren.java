@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -444,7 +445,7 @@ public class EntitySiren extends Monster implements IAnimatedEntity, IVillagerFe
     }
 
     public void setSingingPose(int pose) {
-        this.entityData.set(SING_POSE, Mth.clamp(pose, 0, 2));
+        this.entityData.set(SING_POSE, IAFMath.clamp(pose, 0, 2));
     }
 
 

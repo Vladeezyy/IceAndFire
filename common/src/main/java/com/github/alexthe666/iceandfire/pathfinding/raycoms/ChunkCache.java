@@ -16,7 +16,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -164,9 +163,9 @@ public class ChunkCache implements LevelReader {
     }
 
     @Override
-    public Holder<Biome> getUncachedNoiseBiome(final int x, final int y, final int z) {
+    public Holder<Biome> getUncachedBiome(final int x, final int y, final int z) {
         // From the biome source (no chunk access); null was a crash for any biome lookup during pathfinding
-        return this.world.getUncachedNoiseBiome(x, y, z);
+        return this.world.getUncachedBiome(x, y, z);
     }
 
     /**
@@ -209,11 +208,6 @@ public class ChunkCache implements LevelReader {
     @Override
     public int getSkyDarken() {
         return 0;
-    }
-
-    @Override
-    public BiomeManager getBiomeManager() {
-        return null;
     }
 
     @Override

@@ -71,7 +71,7 @@ public class NoLakesInStructuresMixin {
                 continue;
             }
             StructureStart found = region.getChunk(startX, startZ, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
-            if (found != null && found.isValid() && found.getBoundingBox().isInside(origin)) {
+            if (found != null && found.getBoundingBox().isInside(origin)) {
                 return true;
             }
         }

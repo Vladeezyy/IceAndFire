@@ -2,7 +2,6 @@ package com.github.alexthe666.iceandfire.util;
 
 import com.google.common.collect.AbstractIterator;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 import java.util.stream.Stream;
@@ -105,7 +104,7 @@ public class ShapeBuilder {
                     return this.endOfData();
                 } else {
                     int distance = distance(currRX, currRY, phase, offset);
-                    if (distance <= minr2 || distance <= maxr2 * Mth.clamp(rand.nextFloat(), rDifference, 1.0F)) {
+                    if (distance <= minr2 || distance <= maxr2 * IAFMath.clamp(rand.nextFloat(), rDifference, 1.0F)) {
                         BlockPos pos = this.mutablePos.set(c1 + currRX, c2 + currRY, c3 + phase * offset);
                         offset++;
                         return pos;

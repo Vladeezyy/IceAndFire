@@ -1,15 +1,15 @@
 package dev.vladeezyy.iceandfire.fabric;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.Registry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import java.util.List;
 import java.util.ArrayList;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -17,10 +17,8 @@ import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEve
 import dev.vladeezyy.iceandfire.platform.ClientRecipes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
-import com.github.alexthe666.iceandfire.client.render.IafItemSpecialRenderer;
 import com.github.alexthe666.iceandfire.client.render.IafItemModels;
 import com.github.alexthe666.iceandfire.CommonProxy;
-import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.IafClientSetup;
 import com.github.alexthe666.iceandfire.client.IafItemRenderers;
 import com.github.alexthe666.iceandfire.client.gui.IafGuiRegistry;
@@ -34,15 +32,10 @@ import dev.vladeezyy.iceandfire.platform.PacketContext;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.Model;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 
 import java.util.function.BiConsumer;
@@ -58,17 +51,18 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
         ClientEventIndex.register();
 
         IafBus.post(new dev.vladeezyy.iceandfire.bus.FMLClientSetupEvent());
-        IceAndFire.PROXY.clientInit();
-        IafGuiRegistry.register(new IafGuiRegistry.ScreenSink() {
+        // 26.4: renderers, screens and item model types are registries (NeoForge: RegisterEvent)
+        IafClientSetup.ClientSink sink = new IafClientSetup.ClientSink() {
             @Override
-            public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
-                MenuScreens.register(type, constructor);
+            @SuppressWarnings("unchecked")
+            public <T> void register(ResourceKey<? extends Registry<T>> registry, Identifier id, T value) {
+                Registry.register((Registry<T>) BuiltInClientRegistries.REGISTRY.getValue(registry.identifier()), id, value);
             }
-        });
-        // item model types of the mod's item definitions (NeoForge: the Register*ItemModel*Event)
-        SpecialModelRenderers.ID_MAPPER.put(IafItemSpecialRenderer.ID, IafItemSpecialRenderer.Unbaked.MAP_CODEC);
-        RangeSelectItemModelProperties.ID_MAPPER.put(IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC);
-        ConditionalItemModelProperties.ID_MAPPER.put(IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC);
+        };
+        IafClientSetup.registerEntityRenderers(sink);
+        IafClientSetup.registerBlockEntityRenderers(sink);
+        IafGuiRegistry.register(sink);
+        IafItemModels.register(sink);
         registerArmorRenderers();
         // the appearance particles (ghost, siren) draw as a group of their own (NeoForge: RegisterParticleGroupsEvent)
         net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry.register(com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle.GROUP, com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle.Group::new);

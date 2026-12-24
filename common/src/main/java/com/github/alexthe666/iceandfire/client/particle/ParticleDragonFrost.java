@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.client.particle;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -10,7 +11,6 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -52,7 +52,7 @@ public class ParticleDragonFrost extends SingleQuadParticle {
     }
 
     public ParticleDragonFrost(ClientLevel world, double x, double y, double z, double motX, double motY, double motZ, EntityDragonBase entityDragonBase, int startingAge) {
-        this(world, x, y, z, motX, motY, motZ, Mth.clamp(entityDragonBase.getRenderSize() * 0.08F, 0.55F, 3F));
+        this(world, x, y, z, motX, motY, motZ, IAFMath.clamp(entityDragonBase.getRenderSize() * 0.08F, 0.55F, 3F));
         this.dragon = entityDragonBase;
         this.targetX = dragon.burnParticleX + (double) ((this.random.nextFloat() - this.random.nextFloat())) * 3.5F;
         this.targetY = dragon.burnParticleY + (double) ((this.random.nextFloat() - this.random.nextFloat())) * 3.5F;
@@ -81,7 +81,7 @@ public class ParticleDragonFrost extends SingleQuadParticle {
     @Override
     protected int getLightCoords(float partialTick) {
         float f = 0;
-        f = Mth.clamp(f, 0.0F, 1.0F);
+        f = IAFMath.clamp(f, 0.0F, 1.0F);
         int i = super.getLightCoords(partialTick);
         int j = i & 255;
         int k = i >> 16 & 255;

@@ -170,7 +170,6 @@ public abstract class EntityMutlipartPart extends Entity {
             this.discard();
             return;
         }
-        wasTouchingWater = false;
         if (this.tickCount > 10) {
             Entity parent = getParent();
             float scaleX = getScaleX();
@@ -273,9 +272,9 @@ public abstract class EntityMutlipartPart extends Entity {
         }
     }
 
-    @Override
-    public boolean is(@NotNull Entity entity) {
-        return this == entity || this.getParent() == entity;
+    /** The entity itself or a part of it (up to 26.3 the parts overrode Entity.is) */
+    public static boolean isOrPartOf(@Nullable Entity entity, @Nullable Entity owner) {
+        return entity == owner || owner != null && entity instanceof EntityMutlipartPart part && part.getParent() == owner;
     }
 
     @Override

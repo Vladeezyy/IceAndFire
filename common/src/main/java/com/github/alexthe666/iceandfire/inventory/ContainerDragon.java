@@ -27,7 +27,7 @@ public class ContainerDragon extends AbstractContainerMenu {
         byte b0 = 3;
         dragonInventory.startOpen(playerInventory.player);
         int i = (b0 - 4) * 18;
-        this.addSlot(new Slot(dragonInventory, 0, 8, 54) {
+        this.addSlot(new Slot(dragonInventory, 0, 8, 54, Slot.Section.EQUIPMENT) {
             @Override
             public void setChanged() {
                 this.container.setChanged();
@@ -38,7 +38,7 @@ public class ContainerDragon extends AbstractContainerMenu {
                 return super.mayPlace(stack) && stack.getItem() instanceof BannerItem;
             }
         });
-        this.addSlot(new Slot(dragonInventory, 1, 8, 18) {
+        this.addSlot(new Slot(dragonInventory, 1, 8, 18, Slot.Section.EQUIPMENT) {
             @Override
             public void setChanged() {
                 this.container.setChanged();
@@ -48,7 +48,7 @@ public class ContainerDragon extends AbstractContainerMenu {
                 return super.mayPlace(stack) && !stack.isEmpty() && stack.getItem() instanceof ItemDragonArmor && ((ItemDragonArmor) stack.getItem()).dragonSlot == 0;
             }
         });
-        this.addSlot(new Slot(dragonInventory, 2, 8, 36) {
+        this.addSlot(new Slot(dragonInventory, 2, 8, 36, Slot.Section.EQUIPMENT) {
             @Override
             public void setChanged() {
                 this.container.setChanged();
@@ -59,7 +59,7 @@ public class ContainerDragon extends AbstractContainerMenu {
             }
 
         });
-        this.addSlot(new Slot(dragonInventory, 3, 153, 18) {
+        this.addSlot(new Slot(dragonInventory, 3, 153, 18, Slot.Section.EQUIPMENT) {
             @Override
             public void setChanged() {
                 this.container.setChanged();
@@ -69,7 +69,7 @@ public class ContainerDragon extends AbstractContainerMenu {
                 return super.mayPlace(stack) && !stack.isEmpty() && stack.getItem() instanceof ItemDragonArmor && ((ItemDragonArmor) stack.getItem()).dragonSlot == 2;
             }
         });
-        this.addSlot(new Slot(dragonInventory, 4, 153, 36) {
+        this.addSlot(new Slot(dragonInventory, 4, 153, 36, Slot.Section.EQUIPMENT) {
             @Override
             public void setChanged() {
                 this.container.setChanged();
@@ -83,12 +83,12 @@ public class ContainerDragon extends AbstractContainerMenu {
         int k;
         for (j = 0; j < 3; ++j) {
             for (k = 0; k < 9; ++k) {
-                this.addSlot(new Slot(playerInventory, k + j * 9 + 9, 8 + k * 18, 150 + j * 18 + i));
+                this.addSlot(new Slot(playerInventory, k + j * 9 + 9, 8 + k * 18, 150 + j * 18 + i, Slot.Section.INVENTORY));
             }
         }
 
         for (j = 0; j < 9; ++j) {
-            this.addSlot(new Slot(playerInventory, j, 8 + j * 18, 208 + i));
+            this.addSlot(new Slot(playerInventory, j, 8 + j * 18, 208 + i, Slot.Section.HOTBAR));
         }
     }
 

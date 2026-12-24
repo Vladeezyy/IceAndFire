@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.ai;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import com.github.alexthe666.iceandfire.entity.EntityDeathWorm;
 import net.minecraft.core.BlockPos;
@@ -109,7 +110,7 @@ public class DeathWormAIJump extends JumpGoal {
         } else {
 
             final double d0 = (vector3d.horizontalDistance());
-            final double d1 = vector3d.length() < 1.0E-6 ? 0.0D : Math.signum(-vector3d.y) * Math.acos(Mth.clamp(d0 / vector3d.length(), -1.0D, 1.0D)) * (180F / (float) Math.PI);
+            final double d1 = vector3d.length() < 1.0E-6 ? 0.0D : Math.signum(-vector3d.y) * Math.acos(IAFMath.clamp(d0 / vector3d.length(), -1.0D, 1.0D)) * (180F / (float) Math.PI);
             this.dolphin.setXRot((float) d1);
         }
 

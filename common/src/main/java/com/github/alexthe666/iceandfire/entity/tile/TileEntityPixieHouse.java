@@ -1,10 +1,10 @@
 package com.github.alexthe666.iceandfire.entity.tile;
+import net.minecraft.core.HolderGetter;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
-import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.EntityPixie;
@@ -93,7 +93,7 @@ public class TileEntityPixieHouse extends BlockEntity {
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

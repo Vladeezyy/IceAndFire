@@ -175,7 +175,7 @@ public final class FabricPlatform implements Platform {
     @SuppressWarnings("unchecked")
     public Item spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         // 26.x: eggs have their own textures (no colors), entity types are registered before items
-        return new SpawnEggItem(properties.spawnEgg(type.get()));
+        return new SpawnEggItem(properties.spawns(type.get()));
     }
 
     @Override

@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.client.gui;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 import net.minecraft.client.gui.components.Renderable;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -89,7 +89,7 @@ public class GuiMyrmexStaff extends Screen {
                     ticksSinceDeleted = 5;
                 }
             });
-            button.visible = rooms < ROOMS_PER_PAGE * (this.currentPage + 1) && rooms >= ROOMS_PER_PAGE * this.currentPage;
+            button.setVisible(rooms < ROOMS_PER_PAGE * (this.currentPage + 1) && rooms >= ROOMS_PER_PAGE * this.currentPage);
             this.addWidget(button);
             this.allRoomButtonPos.add(button);
         }
@@ -120,22 +120,22 @@ public class GuiMyrmexStaff extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(ms, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor ms) {
+        super.extractBackground(ms);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
-        ms.blit(RenderPipelines.GUI_TEXTURED, jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE, i, j, (float) (0), (float) (0), 248, 166, 256, 256);
+        ms.blit(GuiPipeline.TEXTURED, jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE, i, j, (float) (0), (float) (0), 248, 166, 256, 256);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor ms) {
         // 26.x: Screen draws the background (extractBackground) before this; a second call blurs twice and throws
         init();
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
         // Screen#render would draw the background a second time (and blur twice, which throws in 1.21)
         for (Renderable renderable : this.renderables) {
-            renderable.extractRenderState(ms, mouseX, mouseY, partialTicks);
+            renderable.extractRenderState(ms);
         }
         int color = this.jungle ? 0X35EA15 : 0XFFBF00;
         if (ticksSinceDeleted > 0) {

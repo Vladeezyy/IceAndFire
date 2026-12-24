@@ -1,4 +1,9 @@
 package com.github.alexthe666.iceandfire.item;
+import net.minecraft.world.item.ProjectileItem;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.Position;
+import net.minecraft.core.Direction;
 
 import com.github.alexthe666.iceandfire.entity.EntityDeathWormEgg;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -12,11 +17,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class ItemDeathwormEgg extends Item {
+public class ItemDeathwormEgg extends Item implements ProjectileItem {
     private final boolean gigantic;
 
     public ItemDeathwormEgg(boolean gigantic) {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().stacksTo(1));
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE).stacksTo(1));
         this.gigantic = gigantic;
     }
 
@@ -39,5 +44,17 @@ public class ItemDeathwormEgg extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    /** From a dispenser */
+    @Override
+    public @NotNull Projectile asProjectile(@NotNull Level level, @NotNull Position position, @NotNull ItemStack stack, @NotNull Direction direction) {
+        return new EntityDeathWormEgg(IafEntityRegistry.DEATH_WORM_EGG.get(), position.x(), position.y(), position.z(), level, this.gigantic);
+    }
+
+    /** Aimed a bit higher, as dispensers shot it before 1.20.5 */
+    @Override
+    public void shoot(Projectile projectile, double x, double y, double z, float power, float uncertainty) {
+        projectile.shoot(x, y + 0.1F, z, power, uncertainty);
     }
 }

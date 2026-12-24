@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.InteractionResult;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -52,7 +52,7 @@ public class BlockJar extends BaseEntityBlock {
                     .noOcclusion()
                     .dynamicShape()
                     .strength(1, 2)
-                    .sound(SoundType.GLASS)
+                    .sound(BlockSoundSets.GLASS)
                     .lightLevel((state) -> pixieType == -1 ? 0 : 10)
                     .overrideLootTable(IafBlockRegistry.JAR_EMPTY.get().getLootTable())
 				: dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
@@ -61,7 +61,7 @@ public class BlockJar extends BaseEntityBlock {
                 .noOcclusion()
                 .dynamicShape()
                 .strength(1, 2)
-					.sound(SoundType.GLASS)
+					.sound(BlockSoundSets.GLASS)
 		);
 
         this.empty = pixieType == -1;

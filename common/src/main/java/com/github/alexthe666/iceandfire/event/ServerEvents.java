@@ -375,7 +375,7 @@ public class ServerEvents {
 
             if (event.getEntity() != null) {
                 ItemStack stack = event.getEntity().getMainHandItem();
-                event.getTarget().playSound(SoundEvents.STONE_BREAK, 2, 0.5F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
+                event.getTarget().playSound(SoundEvents.STONE.breakSound().orElseThrow().value(), 2, 0.5F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
 
                 if (stack.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()) || stack.getItem().getDescriptionId().contains("pickaxe")) {
                     event.setCanceled(true);
@@ -383,7 +383,7 @@ public class ServerEvents {
 
                     if (statue.getCrackAmount() > 9) {
                         CompoundTag writtenTag = Values.save(event.getTarget());
-                        event.getTarget().playSound(SoundEvents.STONE_BREAK, 2, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
+                        event.getTarget().playSound(SoundEvents.STONE.breakSound().orElseThrow().value(), 2, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
                         event.getTarget().remove(Entity.RemovalReason.KILLED);
 
                         if (EnchantmentLevels.has(event.getEntity().level(), Enchantments.SILK_TOUCH, stack)) {

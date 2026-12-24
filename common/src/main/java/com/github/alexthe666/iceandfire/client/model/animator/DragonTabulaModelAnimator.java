@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.client.model.animator;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import dev.vladeezyy.rampart.animation.Animation;
 import dev.vladeezyy.rampart.client.model.AdvancedModelBox;
@@ -382,9 +383,9 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
             streamCubes = pose(EnumDragonPoses.STREAM_BREATH);
             if (entity.prevFireBreathProgress <= entity.fireBreathProgress) {
                 chargeCubes = pose(EnumDragonPoses.BLAST_CHARGE3);
-                charge = Mth.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress), 0, 5);
+                charge = IAFMath.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress), 0, 5);
             }
-            stream = Mth.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress) - 5, 0, 5);
+            stream = IAFMath.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress) - 5, 0, 5);
         }
         AdvancedModelBox[] flightCubes = walking ? null : pose(EnumDragonPoses.FLYING_POSE);
 

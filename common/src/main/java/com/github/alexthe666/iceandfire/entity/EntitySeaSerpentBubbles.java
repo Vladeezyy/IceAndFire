@@ -158,7 +158,7 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
                 Entity shootingEntity = this.getOwner();
                 if (shootingEntity != null && shootingEntity instanceof EntitySeaSerpent) {
                     EntitySeaSerpent dragon = (EntitySeaSerpent) shootingEntity;
-                    if (dragon.isAlliedTo(entity) || dragon.is(entity)) {
+                    if (dragon.isAlliedTo(entity) || dragon == entity) {
                         return;
                     }
                     entity.hurt(level().damageSources().mobAttack(dragon), 6.0F);

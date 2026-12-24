@@ -278,7 +278,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     /** The mob\'s loot table (1.21.1 getDefaultLootTable override; 26.x Mob.getLootTable is final) */
@@ -734,7 +734,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
                 }
             }
             if (this.tickCount % 10 == 0) {
-                this.playSound(SoundEvents.SAND_BREAK, 1, 0.5F);
+                this.playSound(SoundEvents.SAND.breakSound().orElseThrow().value(), 1, 0.5F);
             }
         }
         if (this.up() && this.onGround()) {

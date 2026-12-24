@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import net.minecraft.world.InteractionResult;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
@@ -14,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -33,7 +33,7 @@ public class BlockDreadWoodLock extends Block implements IDragonProof, IDreadBlo
                 .instrument(NoteBlockInstrument.BASS)
                 .ignitedByLava()
                 .strength(-1.0F, 1000000F)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
         );
         this.registerDefaultState(this.getStateDefinition().any().setValue(PLAYER_PLACED, Boolean.FALSE));
     }

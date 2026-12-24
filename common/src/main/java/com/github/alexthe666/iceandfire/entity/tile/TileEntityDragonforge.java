@@ -1,10 +1,11 @@
 package com.github.alexthe666.iceandfire.entity.tile;
+import net.minecraft.core.HolderGetter;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.world.item.crafting.RecipeHolder;
 import com.github.alexthe666.iceandfire.recipe.DragonForgeInput;
-import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.BlockDragonforgeBricks;
 import com.github.alexthe666.iceandfire.block.BlockDragonforgeCore;
@@ -21,7 +22,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -135,7 +135,7 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
                     }
                 }
             } else if (!entityDragonforge.isBurning() && entityDragonforge.cookTime > 0) {
-                entityDragonforge.cookTime = Mth.clamp(entityDragonforge.cookTime - 2, 0,
+                entityDragonforge.cookTime = IAFMath.clamp(entityDragonforge.cookTime - 2, 0,
                     entityDragonforge.getMaxCookTime());
             }
 
@@ -455,7 +455,7 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

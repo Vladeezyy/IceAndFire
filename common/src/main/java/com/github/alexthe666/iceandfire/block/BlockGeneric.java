@@ -1,10 +1,11 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import com.github.alexthe666.iceandfire.entity.EntityDreadMob;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public class BlockGeneric extends Block {
-/*    public BlockGeneric(float hardness, float resistance, SoundType sound) {
+/*    public BlockGeneric(float hardness, float resistance, ResourceKey<BlockSoundSet> sound) {
         super(
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .sound(sound)
@@ -21,7 +22,7 @@ public class BlockGeneric extends Block {
         );
     }
 
-    public BlockGeneric(float hardness, float resistance, SoundType sound, boolean slippery) {
+    public BlockGeneric(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, boolean slippery) {
         super(
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .sound(sound)
@@ -30,7 +31,7 @@ public class BlockGeneric extends Block {
         );
     }*/
 
-    public static BlockGeneric builder(float hardness, float resistance, SoundType sound, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited) {
+    public static BlockGeneric builder(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited) {
         BlockBehaviour.Properties props = dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(color)
                 .sound(sound)
@@ -48,7 +49,7 @@ public class BlockGeneric extends Block {
         return new BlockGeneric(props);
     }
 
-    public static BlockGeneric builder(float hardness, float resistance, SoundType sound, boolean slippery, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited) {
+    public static BlockGeneric builder(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, boolean slippery, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited) {
         BlockBehaviour.Properties props = dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(color)
                 .sound(sound)

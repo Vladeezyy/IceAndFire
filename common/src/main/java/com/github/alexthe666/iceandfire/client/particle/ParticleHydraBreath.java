@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.client.particle;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -9,7 +10,6 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -41,7 +41,7 @@ public class ParticleHydraBreath extends SingleQuadParticle {
     @Override
     public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
         float scaley = ((float) this.age + partialTicks) / (float) this.lifetime * 32.0F;
-        scaley = Mth.clamp(scaley, 0.0F, 1.0F);
+        scaley = IAFMath.clamp(scaley, 0.0F, 1.0F);
         this.quadSize = this.reddustParticleScale * scaley;
 
         float width = quadSize * 0.09F;

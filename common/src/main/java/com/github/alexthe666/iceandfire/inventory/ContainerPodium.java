@@ -26,16 +26,16 @@ public class ContainerPodium extends AbstractContainerMenu {
         byte b0 = 51;
         int i;
 
-        this.addSlot(new Slot(furnaceInventory, 0, 80, 20));
+        this.addSlot(new Slot(furnaceInventory, 0, 80, 20, Slot.Section.INPUT));
 
         for (i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, i * 18 + b0));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, i * 18 + b0, Slot.Section.INVENTORY));
             }
         }
 
         for (i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 58 + b0));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 58 + b0, Slot.Section.HOTBAR));
         }
     }
 

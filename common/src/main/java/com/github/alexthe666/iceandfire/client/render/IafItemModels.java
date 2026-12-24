@@ -1,9 +1,11 @@
 package com.github.alexthe666.iceandfire.client.render;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import com.github.alexthe666.iceandfire.client.IafClientSetup;
 import com.github.alexthe666.iceandfire.item.ItemDragonHorn;
 import com.github.alexthe666.iceandfire.item.ItemSummoningCrystal;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
@@ -23,6 +25,13 @@ public final class IafItemModels {
     public static final Identifier HAS_DRAGON = Identifier.fromNamespaceAndPath(IceAndFire.MODID, "has_dragon");
 
     private IafItemModels() {
+    }
+
+    /** Registers the drawn items' special model and the two properties; the sink takes only the entries of the registry being filled */
+    public static void register(IafClientSetup.ClientSink sink) {
+        sink.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, IafItemSpecialRenderer.ID, IafItemSpecialRenderer.Unbaked.MAP_CODEC);
+        sink.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, ICE_OR_FIRE, IceOrFire.MAP_CODEC);
+        sink.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, HAS_DRAGON, HasDragon.MAP_CODEC);
     }
 
     /** The dragon in a dragon horn: its type * 0.25 (0 none, 0.25 fire, 0.5 ice, 0.75 lightning) */

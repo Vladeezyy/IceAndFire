@@ -14,7 +14,6 @@ public final class EventIndex {
         IafBus.add(EntityStruckByLightningEvent.class, EventPriority.NORMAL, serverEvents::onLightningHit);
         IafBus.add(EntityTickEvent.Pre.class, EventPriority.NORMAL, com.github.alexthe666.iceandfire.entity.props.CapabilityHandler::tickData);
         IafBus.add(EntityTickEvent.Pre.class, EventPriority.NORMAL, serverEvents::onEntityUpdate);
-        IafBus.add(FMLCommonSetupEvent.class, EventPriority.NORMAL, com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry::preInit);
         IafBus.add(FinalizeSpawnEvent.class, EventPriority.NORMAL, serverEvents::onEntityJoinWorld);
         IafBus.add(LivingChangeTargetEvent.class, EventPriority.NORMAL, serverEvents::onLivingSetTarget);
         IafBus.add(LivingDeathEvent.class, EventPriority.NORMAL, serverEvents::onEntityDie);

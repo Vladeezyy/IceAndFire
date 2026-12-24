@@ -137,7 +137,7 @@ public class EntityHydraBreath extends Fireball implements IDragonProjectile {
                 }
                 if (shootingEntity != null && shootingEntity instanceof EntityHydra) {
                     EntityHydra dragon = (EntityHydra) shootingEntity;
-                    if (dragon.isAlliedTo(entity) || dragon.is(entity)) {
+                    if (dragon.isAlliedTo(entity) || dragon == entity) {
                         return;
                     }
                     entity.hurt(level().damageSources().mobAttack(dragon), 2.0F);

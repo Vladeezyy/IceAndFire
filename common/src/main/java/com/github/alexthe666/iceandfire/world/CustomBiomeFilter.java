@@ -28,11 +28,11 @@ public class CustomBiomeFilter implements PlacementFilter {
     @Override
     public boolean shouldPlace(final PlacementContext context, @NotNull final RandomSource random, @NotNull final BlockPos position) {
         PlacedFeature placedfeature = context.topFeature().orElseThrow(() -> new IllegalStateException("Tried to biome check an unregistered feature, or a feature that should not restrict the biome"));
-        boolean hasFeature = context.generator().getBiomeGenerationSettings(context.getLevel().getBiome(position)).hasFeature(placedfeature);
+        boolean hasFeature = context.generator().getBiomeGenerationSettings(context.level().getBiome(position)).hasFeature(placedfeature);
 
         if (!hasFeature) {
             // TODO :: In theory this could cause a fire dragon cave to spawn in an Terralith ice cave if said cave spawns below a desert or sth.
-            hasFeature = context.generator().getBiomeGenerationSettings(context.getLevel().getBiome(context.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, position))).hasFeature(placedfeature);
+            hasFeature = context.generator().getBiomeGenerationSettings(context.level().getBiome(context.level().getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, position))).hasFeature(placedfeature);
         }
 
         return hasFeature;

@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -7,7 +8,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HalfTransparentBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -33,7 +33,7 @@ public class BlockMyrmexConnectedResin extends HalfTransparentBlock {
                 .strength(glass ? 1.5F : 3.5F)
                 .noOcclusion()
                 .dynamicShape()
-                .sound(glass ? SoundType.GLASS : SoundType.STONE)
+                .sound(glass ? BlockSoundSets.GLASS : BlockSoundSets.STONE)
         );
 
         this.registerDefaultState(this.getStateDefinition().any().setValue(UP, Boolean.FALSE)

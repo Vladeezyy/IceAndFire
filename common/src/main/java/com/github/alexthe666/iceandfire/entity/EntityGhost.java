@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import java.util.Optional;
@@ -125,11 +126,6 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
     public void setConfigurableAttributes() {
         this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(IafConfig.ghostMaxHealth);
         this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(IafConfig.ghostAttackStrength);
-    }
-
-    @Override
-    public boolean canBeAffected(MobEffectInstance potioneffectIn) {
-        return potioneffectIn.getEffect() != MobEffects.POISON && potioneffectIn.getEffect() != MobEffects.WITHER && super.canBeAffected(potioneffectIn);
     }
 
     @Override
@@ -339,7 +335,7 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
     }
 
     public int getColor() {
-        return Mth.clamp(this.getEntityData().get(COLOR).intValue(), -1, 2);
+        return IAFMath.clamp(this.getEntityData().get(COLOR).intValue(), -1, 2);
     }
 
     public void setColor(int color) {

@@ -5,7 +5,7 @@ import com.github.alexthe666.iceandfire.client.render.tile.RenderDreadPortal;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
@@ -79,15 +79,15 @@ public final class IafRenderType {
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .build();
 
-    private static final RenderType DREADLANDS_PORTAL = RenderType.create("dreadlands_portal", RenderSetup.builder(DREAD_PORTAL_PIPELINE)
+    private static final RenderType DREADLANDS_PORTAL = RenderType.create("dreadlands_portal", RenderSetup.nonOitBuilder(DREAD_PORTAL_PIPELINE)
         .withTexture("Sampler0", RenderDreadPortal.DREAD_PORTAL_BACKGROUND)
         .withTexture("Sampler1", RenderDreadPortal.DREAD_PORTAL)
         .createRenderSetup());
 
     private static final Function<Identifier, RenderType> GHOST = Util.memoize(texture -> RenderType.create("ghost_iaf",
-        RenderSetup.builder(GHOST_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+        RenderSetup.nonOitBuilder(GHOST_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
     private static final Function<Identifier, RenderType> STONE_CRACK = Util.memoize(texture -> RenderType.create("stone_entity_type_crack",
-        RenderSetup.builder(STONE_CRACK_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+        RenderSetup.nonOitBuilder(STONE_CRACK_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
 
     private IafRenderType() {
     }

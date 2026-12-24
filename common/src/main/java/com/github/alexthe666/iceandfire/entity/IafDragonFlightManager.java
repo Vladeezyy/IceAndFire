@@ -1,10 +1,10 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import net.minecraft.world.level.pathfinder.PathfindingContext;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import com.github.alexthe666.iceandfire.entity.util.IFlyingMount;
-import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,7 +35,7 @@ public class IafDragonFlightManager {
 
     public static float approach(float number, float max, float min) {
         min = Math.abs(min);
-        return number < max ? Mth.clamp(number + min, number, max) : Mth.clamp(number - min, max, number);
+        return number < max ? IAFMath.clamp(number + min, number, max) : IAFMath.clamp(number - min, max, number);
     }
 
     public static float approachDegrees(float number, float max, float min) {

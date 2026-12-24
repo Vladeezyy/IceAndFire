@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +49,7 @@ public class BlockLectern extends BaseEntityBlock {
                 .noOcclusion()
                 .dynamicShape()
                 .strength(2, 5)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
         );
 
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));

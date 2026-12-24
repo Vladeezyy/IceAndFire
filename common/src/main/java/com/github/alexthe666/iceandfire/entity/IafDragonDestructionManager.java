@@ -367,7 +367,7 @@ public class IafDragonDestructionManager {
                         (double) center.getZ() + damageRadius
                 )
         ).forEach(target -> {
-            if (!DragonUtils.onSameTeam(dragon, target) && !dragon.is(target) && dragon.hasLineOfSight(target)) {
+            if (!DragonUtils.onSameTeam(dragon, target) && dragon != target && dragon.hasLineOfSight(target)) {
                 target.hurt(damageSource, stageDamage);
                 for (int i = 0; i < effectRepeats; i++) {
                     applyDragonEffect(target, dragon, statusDuration);
@@ -520,7 +520,7 @@ public class IafDragonDestructionManager {
                         (double) center.getZ() + z
                 )
         ).forEach(target -> {
-            if (!dragon.isAlliedTo(target) && !dragon.is(target) && dragon.hasLineOfSight(target)) {
+            if (!dragon.isAlliedTo(target) && dragon != target && dragon.hasLineOfSight(target)) {
                 target.hurt(damageSource, stageDamage);
                 applyDragonEffect(target, dragon, statusDuration);
             }

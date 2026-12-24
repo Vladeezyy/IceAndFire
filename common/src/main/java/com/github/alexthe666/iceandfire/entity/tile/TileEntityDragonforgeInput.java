@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.entity.tile;
+import net.minecraft.core.HolderGetter;
 
 import dev.vladeezyy.iceandfire.platform.transfer.ItemHandler;
-import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.block.BlockDragonforgeInput;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
@@ -74,7 +74,7 @@ public class TileEntityDragonforgeInput extends BlockEntity {
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

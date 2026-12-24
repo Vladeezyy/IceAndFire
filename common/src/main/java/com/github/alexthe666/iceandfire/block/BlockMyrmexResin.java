@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 
 import com.github.alexthe666.iceandfire.entity.EntityMyrmexBase;
@@ -8,7 +9,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +22,7 @@ public class BlockMyrmexResin extends Block {
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(MapColor.CLAY)
                 .strength(2.5F)
-                .sound(sticky ? SoundType.SLIME_BLOCK : SoundType.GRAVEL)
+                .sound(sticky ? BlockSoundSets.SLIME_BLOCK : BlockSoundSets.GRAVEL)
         );
 
         this.sticky = sticky;

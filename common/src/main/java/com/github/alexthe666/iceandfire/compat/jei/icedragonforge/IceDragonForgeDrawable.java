@@ -1,6 +1,6 @@
 package com.github.alexthe666.iceandfire.compat.jei.icedragonforge;
+import net.minecraft.client.gui.GuiPipeline;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import mezz.jei.api.gui.drawable.IDrawable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -28,6 +28,6 @@ public class IceDragonForgeDrawable implements IDrawable {
     }
 
     public void drawTexturedModalRect(GuiGraphicsExtractor ms, int x, int y, int textureX, int textureY, int width, int height) {
-        ms.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, textureX, textureY, width, height, 256, 256);
+        ms.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, textureX, textureY, width, height, 256, 256);
     }
 }

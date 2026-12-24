@@ -125,7 +125,7 @@ public class EntityPixieCharge extends Fireball {
         boolean flag = false;
         Entity shootingEntity = this.getOwner();
         if (!this.level().isClientSide()) {
-            if (movingObject.getType() == HitResult.Type.ENTITY && !((EntityHitResult) movingObject).getEntity().is(shootingEntity)) {
+            if (movingObject.getType() == HitResult.Type.ENTITY && !EntityMutlipartPart.isOrPartOf(((EntityHitResult) movingObject).getEntity(), shootingEntity)) {
                 Entity entity = ((EntityHitResult) movingObject).getEntity();
                 if (shootingEntity != null && shootingEntity.equals(entity)) {
                     flag = true;

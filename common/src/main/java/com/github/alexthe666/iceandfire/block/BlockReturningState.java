@@ -1,10 +1,11 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -18,7 +19,7 @@ public class BlockReturningState extends Block {
     public static final BooleanProperty REVERTS = BooleanProperty.create("revert");
     private final BlockState returnState;
 
-    public static BlockReturningState builder(float hardness, float resistance, SoundType sound, boolean slippery, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited, BlockState returnToState) {
+    public static BlockReturningState builder(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, boolean slippery, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited, BlockState returnToState) {
         BlockBehaviour.Properties props = dev.vladeezyy.iceandfire.platform.Registrar.blockProps().mapColor(color).sound(sound).strength(hardness, resistance).friction(0.98F).randomTicks();
 
         if (instrument != null) {
@@ -35,7 +36,7 @@ public class BlockReturningState extends Block {
 
         return new BlockReturningState(props, returnToState);
     }
-    public static BlockReturningState builder(float hardness, float resistance, SoundType sound, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited, BlockState returnToState) {
+    public static BlockReturningState builder(float hardness, float resistance, ResourceKey<BlockSoundSet> sound, MapColor color, NoteBlockInstrument instrument, PushReaction reaction, boolean ignited, BlockState returnToState) {
         BlockBehaviour.Properties props = dev.vladeezyy.iceandfire.platform.Registrar.blockProps().mapColor(color).sound(sound).strength(hardness, resistance).randomTicks();
 
         if (instrument != null) {

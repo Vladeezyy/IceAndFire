@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import com.mojang.serialization.MapCodec;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityEggInIce;
@@ -10,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -36,7 +36,7 @@ public class BlockEggInIce extends BaseEntityBlock {
                 .dynamicShape()
                 .strength(0.5F)
                 .dynamicShape()
-                .sound(SoundType.GLASS)
+                .sound(BlockSoundSets.GLASS)
         );
     }
 

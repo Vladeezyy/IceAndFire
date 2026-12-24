@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.client.gui;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import net.minecraft.client.Minecraft;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -62,7 +63,7 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor ms, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor ms) {
         Font font = this.minecraft.font;
         ms.text(font, this.nameable.getString(), (int) (12), (int) (4), net.minecraft.util.ARGB.opaque(4210752), false);
         ms.text(font, this.playerInventoryTitle, (int) (8), (int) (this.imageHeight - 96 + 2), net.minecraft.util.ARGB.opaque(4210752), false);
@@ -97,11 +98,14 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(ms, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor ms) {
+        int mouseX = ms.mouseX();
+        int mouseY = ms.mouseY();
+        float partialTicks = ms.partialTicks();
+        super.extractBackground(ms);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        ms.blit(GuiPipeline.TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
         // 26.x: the book as the enchanting table draws it (1.21.1 set up its own projection and drew the model)
         float open = Mth.lerp(partialTicks, this.oOpen, this.open);
         float flip = Mth.lerp(partialTicks, this.oFlip, this.flip);
@@ -113,7 +117,7 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
             int k1 = j1 + 20;
             int l1 = this.menu.getPossiblePages()[i1] == null ? -1 : this.menu.getPossiblePages()[i1].ordinal();//enchantment level
             if (l1 == -1) {
-                ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
+                ms.blit(GuiPipeline.TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
             } else {
                 String s = "" + 3;
                 Font fontrenderer = this.minecraft.font;
@@ -134,14 +138,14 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
                         int l2 = mouseY - (j + 14 + 19 * i1);
                         int j3 = 0X9F988C;
                         if (k2 >= 0 && l2 >= 0 && k2 < 108 && l2 < 19) {
-                            ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (204), 108, 19, 256, 256);
+                            ms.blit(GuiPipeline.TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (204), 108, 19, 256, 256);
                             j2 = 16777088;
                             j3 = 16777088;
                         } else {
-                            ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (166), 108, 19, 256, 256);
+                            ms.blit(GuiPipeline.TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (166), 108, 19, 256, 256);
                         }
 
-                        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (223), 16, 16, 256, 256);
+                        ms.blit(GuiPipeline.TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (223), 16, 16, 256, 256);
                         ms.pose().pushMatrix();
                         ms.pose().translate((float) (width / 2F - 10), (float) (height / 2F - 83 + (1.0F - textScale) * 55));
                         ms.pose().scale((float) (textScale), (float) (textScale));
@@ -150,8 +154,8 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
                         fontrenderer = this.minecraft.font;
                         ms.text(fontrenderer, s, (int) (k1 + 84 - fontrenderer.width(s)), (int) (j + 13 + 19 * i1 + 7), net.minecraft.util.ARGB.opaque(j3), true);
                     } else {
-                        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
-                        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (239), 16, 16, 256, 256);
+                        ms.blit(GuiPipeline.TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
+                        ms.blit(GuiPipeline.TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (239), 16, 16, 256, 256);
                     }
                 }
             }
@@ -159,9 +163,10 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(ms, mouseX, mouseY, partialTicks);
-        this.extractTooltip(ms, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor ms) {
+        int mouseX = ms.mouseX();
+        int mouseY = ms.mouseY();
+        super.extractRenderState(ms);
         boolean flag = this.minecraft.player.isCreative();
         int i = this.menu.getManuscriptAmount();
 
@@ -183,7 +188,6 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
                     list.add(Component.literal(textformatting + "" + s).getVisualOrderText());
                 }
 
-                this.extractTooltip(ms, mouseX, mouseY);
                 break;
             }
         }
@@ -221,13 +225,13 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
             this.open -= 0.2F;
         }
 
-        this.open = Mth.clamp(this.open, 0.0F, 1.0F);
+        this.open = IAFMath.clamp(this.open, 0.0F, 1.0F);
         float f1 = (this.flipT - this.flip) * 0.4F;
         if (flapTimer > 0) {
             f1 = (ticks + this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)) * 0.5F;
             flapTimer--;
         }
-        f1 = Mth.clamp(f1, -0.2F, 0.2F);
+        f1 = IAFMath.clamp(f1, -0.2F, 0.2F);
         this.flipA += (f1 - this.flipA) * 0.9F;
         this.flip += this.flipA;
     }

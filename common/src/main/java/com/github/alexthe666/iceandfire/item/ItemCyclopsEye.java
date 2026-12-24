@@ -46,7 +46,7 @@ public class ItemCyclopsEye extends Item {
                     double range = 15;
                     boolean inflictedDamage = false;
                     for (Mob LivingEntity : world.getEntitiesOfClass(Mob.class, new AABB(living.getX() - range, living.getY() - range, living.getZ() - range, living.getX() + range, living.getY() + range, living.getZ() + range))) {
-                        if (!LivingEntity.is(living) && !LivingEntity.isAlliedTo(living) && (LivingEntity.getTarget() == living || LivingEntity.getLastHurtByMob() == living || LivingEntity instanceof Enemy)) {
+                        if (LivingEntity != living && !LivingEntity.isAlliedTo(living) && (LivingEntity.getTarget() == living || LivingEntity.getLastHurtByMob() == living || LivingEntity instanceof Enemy)) {
                             LivingEntity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 10, 1));
                             inflictedDamage = true;
                         }

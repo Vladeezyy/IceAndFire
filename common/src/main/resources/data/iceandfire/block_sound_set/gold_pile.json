@@ -1,0 +1,7 @@
+{
+  "break_sound": "iceandfire:gold_pile_break",
+  "step_sound": "iceandfire:gold_pile_step",
+  "place_sound": "iceandfire:gold_pile_break",
+  "hit_sound": "iceandfire:gold_pile_step",
+  "fall_sound": "iceandfire:gold_pile_step"
+}

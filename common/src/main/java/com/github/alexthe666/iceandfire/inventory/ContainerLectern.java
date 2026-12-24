@@ -37,7 +37,7 @@ public class ContainerLectern extends AbstractContainerMenu {
                 return super.mayPlace(stack) && !stack.isEmpty() && stack.getItem() instanceof ItemBestiary;
             }
         });
-        this.addSlot(new Slot(furnaceInventory, 1, 35, 47) {
+        this.addSlot(new Slot(furnaceInventory, 1, 35, 47, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return super.mayPlace(stack) && !stack.isEmpty() && stack.getItem() == IafItemRegistry.MANUSCRIPT.get();
@@ -45,11 +45,11 @@ public class ContainerLectern extends AbstractContainerMenu {
         });
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
         for (int k = 0; k < 9; ++k) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

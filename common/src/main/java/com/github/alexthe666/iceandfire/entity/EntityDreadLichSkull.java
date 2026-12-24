@@ -152,7 +152,7 @@ public class EntityDreadLichSkull extends AbstractArrow {
     protected void doPostHurtEffects(@NotNull LivingEntity living) {
         super.doPostHurtEffects(living);
         Entity shootingEntity = this.getOwner();
-        if (living != null && (shootingEntity == null || !living.is(shootingEntity))) {
+        if (living != null && (shootingEntity == null || living != shootingEntity)) {
             if (living instanceof Player) {
                 this.damageShield((Player) living, (float) this.baseDamage);
             }

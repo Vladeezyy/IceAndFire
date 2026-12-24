@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.client.gui;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -160,15 +160,15 @@ public class IceAndFireMainMenu extends TitleScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor ms) {
                 int width = this.width;
         int height = this.height;
-        ms.blit(RenderPipelines.GUI_TEXTURED, TABLE_TEXTURE, 0, 0, (float) (0), (float) (0), width, height, width, height);
-        ms.blit(RenderPipelines.GUI_TEXTURED, BESTIARY_TEXTURE, 50, 0, (float) (0), (float) (0), width - 100, height, width - 100, height);
+        ms.blit(GuiPipeline.TEXTURED, TABLE_TEXTURE, 0, 0, (float) (0), (float) (0), width, height, width, height);
+        ms.blit(GuiPipeline.TEXTURED, BESTIARY_TEXTURE, 50, 0, (float) (0), (float) (0), width - 100, height, width - 100, height);
         float f11 = 1.0F;
         int l = Mth.ceil(f11 * 255.0F) << 24;
         if (this.isFlippingPage) {
-            ms.blit(RenderPipelines.GUI_TEXTURED, pageFlipTextures[Math.min(5, pageFlip)], 50, 0, (float) (0), (float) (0), width - 100, height, width - 100, height);
+            ms.blit(GuiPipeline.TEXTURED, pageFlipTextures[Math.min(5, pageFlip)], 50, 0, (float) (0), (float) (0), width - 100, height, width - 100, height);
         } else {
             int middleX = width / 2;
             int middleY = height / 5;
@@ -177,11 +177,11 @@ public class IceAndFireMainMenu extends TitleScreen {
             float imageScale = Math.min(widthScale, heightScale) * 192;
             for (Picture picture : drawnPictures) {
                 float alpha = (picture.alpha * globalAlpha + 0.01F);
-                ms.blit(RenderPipelines.GUI_TEXTURED, drawingTextures[picture.image], (int) (picture.x * widthScale) + middleX, (int) ((picture.y * heightScale) + middleY), (float) (0), (float) (0), (int) imageScale, (int) imageScale, (int) imageScale, (int) imageScale);
+                ms.blit(GuiPipeline.TEXTURED, drawingTextures[picture.image], (int) (picture.x * widthScale) + middleX, (int) ((picture.y * heightScale) + middleY), (float) (0), (float) (0), (int) imageScale, (int) imageScale, (int) imageScale, (int) imageScale);
                             }
         }
         ms.text(this.minecraft.font, "Ice and Fire " + ChatFormatting.YELLOW + IceAndFire.VERSION, (int) (2), (int) (height - 10), net.minecraft.util.ARGB.opaque(0xFFFFFFFF), false);
-        ms.blit(RenderPipelines.GUI_TEXTURED, MINECRAFT_TITLE_TEXTURES, width / 2 - 256 / 2, 10, (float) (0), (float) (0), 256, 64, 256, 64);
+        ms.blit(GuiPipeline.TEXTURED, MINECRAFT_TITLE_TEXTURES, width / 2 - 256 / 2, 10, (float) (0), (float) (0), 256, 64, 256, 64);
 
         dev.vladeezyy.iceandfire.platform.ClientPlatform.INSTANCE.renderMainMenu(this, ms, this.minecraft.font, width, height, l);
         if (this.splashText != null) {
@@ -200,7 +200,7 @@ public class IceAndFireMainMenu extends TitleScreen {
         Font font = this.minecraft.font;
         ms.text(font, s1, width - this.minecraft.font.width(s1) - 2, height - 10, net.minecraft.util.ARGB.opaque(0xFFFFFFFF));
         // the widgets (1.21.1 drew them twice, the second pass identical); Screen holds them privately on 26.x
-        super.extractRenderState(ms, mouseX, mouseY, partialTicks);
+        super.extractRenderState(ms);
     }
 
     private class Picture {

@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -31,7 +31,7 @@ public class BlockMyrmexCocoon extends BaseEntityBlock {
                 .strength(2.5F)
                 .noOcclusion()
                 .dynamicShape()
-                .sound(SoundType.SLIME_BLOCK)
+                .sound(BlockSoundSets.SLIME_BLOCK)
         );
     }
 

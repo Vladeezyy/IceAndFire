@@ -1,4 +1,9 @@
 package com.github.alexthe666.iceandfire.item;
+import net.minecraft.world.item.ProjectileItem;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.Position;
+import net.minecraft.core.Direction;
 
 import com.github.alexthe666.iceandfire.entity.EntityCockatriceEgg;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -12,10 +17,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class ItemRottenEgg extends Item {
+public class ItemRottenEgg extends Item implements ProjectileItem {
 
     public ItemRottenEgg() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps());
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
     }
 
     @Override
@@ -36,5 +41,17 @@ public class ItemRottenEgg extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    /** From a dispenser */
+    @Override
+    public @NotNull Projectile asProjectile(@NotNull Level level, @NotNull Position position, @NotNull ItemStack stack, @NotNull Direction direction) {
+        return new EntityCockatriceEgg(IafEntityRegistry.COCKATRICE_EGG.get(), position.x(), position.y(), position.z(), level);
+    }
+
+    /** Aimed a bit higher, as dispensers shot it before 1.20.5 */
+    @Override
+    public void shoot(Projectile projectile, double x, double y, double z, float power, float uncertainty) {
+        projectile.shoot(x, y + 0.1F, z, power, uncertainty);
     }
 }

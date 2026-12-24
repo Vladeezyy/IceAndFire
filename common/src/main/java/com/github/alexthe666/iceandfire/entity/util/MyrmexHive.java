@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.util;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -17,7 +18,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -266,7 +266,7 @@ public class MyrmexHive {
 
     public int modifyPlayerReputation(UUID playerName, int reputation) {
         int i = this.getPlayerReputation(playerName);
-        int j = Mth.clamp(i + reputation, 0, 100);
+        int j = IAFMath.clamp(i + reputation, 0, 100);
         if (this.hasOwner && playerName.equals(ownerUUID)) {
             j = 100;
         }

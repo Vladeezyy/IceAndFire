@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.client.gui;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityHippocampus;
@@ -23,7 +23,7 @@ public class GuiHippocampus extends AbstractContainerScreen<HippocampusContainer
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor pGuiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor pGuiGraphics) {
         int k = 0;
         int l = 0;
         Entity entity = IceAndFire.PROXY.getReferencedMob();
@@ -36,23 +36,23 @@ public class GuiHippocampus extends AbstractContainerScreen<HippocampusContainer
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor pGuiGraphics,  int mouseX, int mouseY, float partialTicks) {
-        this.mousePosx = mouseX;
-        this.mousePosY = mouseY;
-        super.extractRenderState(pGuiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor pGuiGraphics) {
+        this.mousePosx = pGuiGraphics.mouseX();
+        this.mousePosY = pGuiGraphics.mouseY();
+        super.extractRenderState(pGuiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(pGuiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor pGuiGraphics) {
+        super.extractBackground(pGuiGraphics);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        pGuiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
         Entity entity = IceAndFire.PROXY.getReferencedMob();
         if (entity instanceof EntityHippocampus) {
             EntityHippocampus hippo = (EntityHippocampus) entity;
             if (hippo.isChested()) {
-                pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 79, j + 17, (float) (0), (float) (this.imageHeight), 5 * 18, 54, 256, 256);
+                pGuiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, i + 79, j + 17, (float) (0), (float) (this.imageHeight), 5 * 18, 54, 256, 256);
             }
             GuiEntityRenderUtil.renderEntityFollowsMouse(pGuiGraphics,i + 51, j + 60, 17, i + 51 - this.mousePosx, j + 75 - 50 - this.mousePosY,
                 hippo);

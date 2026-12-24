@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexthe666.iceandfire.entity.util.IafScaled;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -130,7 +131,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
         while (isWaterBlock(world, bottomY) && bottomY.getY() > 0) {
             bottomY = bottomY.below();
         }
-        return new BlockPos(pos.getX(), Mth.clamp(pos.getY(), bottomY.getY() + 1, topY.getY() - 1), pos.getZ());
+        return new BlockPos(pos.getX(), IAFMath.clamp(pos.getY(), bottomY.getY() + 1, topY.getY() - 1), pos.getZ());
     }
 
     public static boolean isWaterBlock(Level world, BlockPos pos) {
@@ -465,7 +466,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     @Override
@@ -533,7 +534,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
         if (ground && !this.isLandNavigator) {
             switchNavigator(true);
         }
-        setXRot(Mth.clamp((float) this.getDeltaMovement().y * 20F, -90, 90));
+        setXRot(IAFMath.clamp((float) this.getDeltaMovement().y * 20F, -90, 90));
         if (changedSwimBehavior) {
             changedSwimBehavior = false;
         }
@@ -919,7 +920,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
                     if (this.dolphin.isInWater()) {
                         this.dolphin.setSpeed(f1 * 0.02F);
                         float f2 = -((float) (Mth.atan2(d1, Mth.sqrt((float) (d0 * d0 + d2 * d2))) * (180F / (float) Math.PI)));
-                        f2 = Mth.clamp(Mth.wrapDegrees(f2), -85.0F, 85.0F);
+                        f2 = IAFMath.clamp(Mth.wrapDegrees(f2), -85.0F, 85.0F);
                         this.dolphin.setDeltaMovement(this.dolphin.getDeltaMovement().add(0.0D, this.dolphin.getSpeed() * d1 * 0.6D, 0.0D));
                         this.dolphin.setXRot(this.rotlerp(this.dolphin.getXRot(), f2, 1.0F));
                         float f3 = Mth.cos(this.dolphin.getXRot() * ((float) Math.PI / 180F));

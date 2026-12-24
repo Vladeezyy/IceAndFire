@@ -19,6 +19,19 @@ public class IAFMath {
     private static final double coeff_1 = Math.PI / 4;
     private static final double coeff_2 = coeff_1 * 3;
 
+    /** Clamping as Mth did it up to 26.3: a bound when min is above max (one block of water), where Math.clamp throws */
+    public static int clamp(int value, int min, int max) {
+        return Math.min(Math.max(value, min), max);
+    }
+
+    public static float clamp(float value, float min, float max) {
+        return value < min ? min : Math.min(value, max);
+    }
+
+    public static double clamp(double value, double min, double max) {
+        return value < min ? min : Math.min(value, max);
+    }
+
     public static double atan2_accurate(double y, double x) {
         final double r;
         if (y < 0) {

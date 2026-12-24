@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.client.model;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import dev.vladeezyy.rampart.client.model.basic.BasicModelPart;
 import com.github.alexthe666.iceandfire.entity.util.IFlapable;
@@ -45,7 +46,7 @@ public class IFChainBuffer {
     public void calculateChainSwingBuffer(float maxAngle, int bufferTime, float angleDecrement, float divisor, LivingEntity entity) {
         this.prevYawVariation = this.yawVariation;
         if (!compareDouble(entity.yBodyRot, entity.yBodyRotO) && Mth.abs(this.yawVariation) < maxAngle) {
-            this.yawVariation += Mth.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
+            this.yawVariation += IAFMath.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
         }
         if (this.yawVariation > angleDecrement) {
             if (this.yawTimer > bufferTime) {
@@ -90,7 +91,7 @@ public class IFChainBuffer {
             return;
         }
         if (!compareDouble(entity.getXRot(), entity.xRotO) && Mth.abs(this.pitchVariation) < maxAngle) {
-            this.pitchVariation += Mth.clamp((entity.xRotO - entity.getXRot()) / divisor, -maxAngle, maxAngle);
+            this.pitchVariation += IAFMath.clamp((entity.xRotO - entity.getXRot()) / divisor, -maxAngle, maxAngle);
         }
         if (this.pitchVariation > angleDecrement) {
             if (this.pitchTimer > bufferTime) {
@@ -129,7 +130,7 @@ public class IFChainBuffer {
         this.prevYawVariation = this.yawVariation;
 
         if (!compareDouble(entity.yBodyRot, entity.yBodyRotO) && Mth.abs(this.yawVariation) < maxAngle) {
-            this.yawVariation += Mth.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
+            this.yawVariation += IAFMath.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
             if (entity instanceof IFlapable && Math.abs(entity.yBodyRotO - entity.yBodyRot) > 15D) {
                 ((IFlapable) entity).flapWings();
             }
@@ -170,7 +171,7 @@ public class IFChainBuffer {
         this.prevYawVariation = this.yawVariation;
 
         if (!compareDouble(entity.yHeadRotO, entity.yHeadRot) && Mth.abs(this.yawVariation) < maxAngle) {
-            this.yawVariation += Mth.clamp((entity.yHeadRot - entity.yHeadRotO) / divisor, -maxAngle, maxAngle);
+            this.yawVariation += IAFMath.clamp((entity.yHeadRot - entity.yHeadRotO) / divisor, -maxAngle, maxAngle);
             if (entity instanceof IFlapable && Math.abs(entity.yHeadRot - entity.yHeadRotO) > 15D) {
                 ((IFlapable) entity).flapWings();
             }

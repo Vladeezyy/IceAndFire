@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.client.model.util;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import net.minecraft.core.BlockPos;
@@ -59,7 +60,7 @@ public class LegSolver {
             this.prevHeight = this.height;
             double posY = entity.getY();
             float settledHeight = this.settle(entity, entity.getX() + sideX * this.side + forwardX * this.forward, posY, entity.getZ() + sideZ * this.side + forwardZ * this.forward, this.height);
-            this.height = Mth.clamp(settledHeight, -this.range * scale, this.range * scale);
+            this.height = IAFMath.clamp(settledHeight, -this.range * scale, this.range * scale);
         }
 
 

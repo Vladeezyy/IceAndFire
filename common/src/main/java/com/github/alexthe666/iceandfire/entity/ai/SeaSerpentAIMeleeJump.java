@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.ai;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import com.github.alexthe666.iceandfire.entity.EntitySeaSerpent;
 import net.minecraft.sounds.SoundEvents;
@@ -44,8 +45,8 @@ public class SeaSerpentAIMeleeJump  extends JumpGoal {
             final double distanceXZ = dolphin.distanceToSqr(target.getX(), dolphin.getY(), target.getZ());
             if (distanceXZ < 300) {
                 dolphin.lookAt(target, 260, 30);
-                final double smoothX = Mth.clamp(Math.abs(target.getX() - dolphin.getX()), 0, 1);
-                final double smoothZ = Mth.clamp(Math.abs(target.getZ() - dolphin.getZ()), 0, 1);
+                final double smoothX = IAFMath.clamp(Math.abs(target.getX() - dolphin.getX()), 0, 1);
+                final double smoothZ = IAFMath.clamp(Math.abs(target.getZ() - dolphin.getZ()), 0, 1);
                 final double d0 = (target.getX() - this.dolphin.getX()) * 0.3 * smoothX;
                 final double d2 = (target.getZ() - this.dolphin.getZ()) * 0.3 * smoothZ;
                 final float up = 1F + dolphin.getRandom().nextFloat() * 0.8F;
@@ -93,7 +94,7 @@ public class SeaSerpentAIMeleeJump  extends JumpGoal {
             this.dolphin.setXRot(Mth.rotLerp(this.dolphin.getXRot(), 0.0F, 0.2F));
         } else {
             final double d0 = vector3d.horizontalDistance();
-            final double d1 = vector3d.length() < 1.0E-6 ? 0.0D : Math.signum(-vector3d.y) * Math.acos(Mth.clamp(d0 / vector3d.length(), -1.0D, 1.0D)) * (180F / (float) Math.PI);
+            final double d1 = vector3d.length() < 1.0E-6 ? 0.0D : Math.signum(-vector3d.y) * Math.acos(IAFMath.clamp(d0 / vector3d.length(), -1.0D, 1.0D)) * (180F / (float) Math.PI);
             this.dolphin.setXRot((float) d1);
         }
 

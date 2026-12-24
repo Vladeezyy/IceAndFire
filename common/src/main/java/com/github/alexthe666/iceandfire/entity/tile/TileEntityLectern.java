@@ -1,10 +1,11 @@
 package com.github.alexthe666.iceandfire.entity.tile;
+import net.minecraft.core.HolderGetter;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
 import dev.vladeezyy.iceandfire.platform.transfer.SidedInvWrapper;
 import dev.vladeezyy.iceandfire.platform.transfer.ItemHandler;
-import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.enums.EnumBestiaryPages;
 import com.github.alexthe666.iceandfire.inventory.ContainerLectern;
@@ -18,7 +19,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -91,7 +91,7 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
         p_155507_.pageFlipPrev = p_155507_.pageFlip;
         float f = (p_155507_.pageHelp1 - p_155507_.pageFlip) * 0.04F;
         float f3 = 0.02F;
-        f = Mth.clamp(f, -f3, f3);
+        f = IAFMath.clamp(f, -f3, f3);
         p_155507_.pageHelp2 += (f - p_155507_.pageHelp2) * 0.9F;
         p_155507_.pageFlip += p_155507_.pageHelp2;
     }
@@ -273,7 +273,7 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

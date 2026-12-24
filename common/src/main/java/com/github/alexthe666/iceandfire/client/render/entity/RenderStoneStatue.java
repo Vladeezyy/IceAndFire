@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 
 import dev.vladeezyy.rampart.client.model.basic.BasicEntityModel;
 import com.github.alexthe666.iceandfire.entity.util.Values;
@@ -32,7 +33,6 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -161,7 +161,7 @@ public class RenderStoneStatue extends IafEntityRenderer<EntityStoneStatue> {
         matrixStackIn.popPose();
 
         if (entityIn.getCrackAmount() >= 1) {
-            int i = Mth.clamp(entityIn.getCrackAmount() - 1, 0, DESTROY_STAGES.length - 1);
+            int i = IAFMath.clamp(entityIn.getCrackAmount() - 1, 0, DESTROY_STAGES.length - 1);
             RenderType crackTex = IafRenderType.getStoneCrackRenderType(DESTROY_STAGES[i]);
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(crackTex);
             matrixStackIn.pushPose();

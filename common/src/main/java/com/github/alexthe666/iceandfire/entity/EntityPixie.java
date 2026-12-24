@@ -1,4 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
+import com.github.alexthe666.iceandfire.util.IAFMath;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -204,7 +205,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     @Override
@@ -373,7 +374,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     public int getColor() {
-        return Mth.clamp(this.getEntityData().get(COLOR).intValue(), 0, 4);
+        return IAFMath.clamp(this.getEntityData().get(COLOR).intValue(), 0, 4);
     }
 
     public void setColor(int color) {
