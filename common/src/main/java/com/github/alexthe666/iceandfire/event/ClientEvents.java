@@ -98,8 +98,8 @@ public class ClientEvents {
             }
         }
         if (living instanceof Player player) {
-            if (player.level().isClientSide) {
-
+            // only the own rides: this runs for every player in view, the keys are of the player at the keyboard
+            if (player == mc.player) {
                 if (player.getVehicle() instanceof ICustomMoveController) {
                     Entity entity = player.getVehicle();
                     ICustomMoveController moveController = ((Entity & ICustomMoveController) player.getVehicle());
@@ -115,7 +115,7 @@ public class ClientEvents {
                     }
                 }
             }
-            if (player.level().isClientSide && IafKeybindRegistry.dragon_change_view.isDown()) {
+            if (player == mc.player && IafKeybindRegistry.dragon_change_view.isDown()) {
                 int currentView = IceAndFire.PROXY.getDragon3rdPersonView();
                 if (currentView + 1 > 3) {
                     currentView = 0;
@@ -128,7 +128,7 @@ public class ClientEvents {
             if (player.level().isClientSide) {
                 GameRenderer renderer = Minecraft.getInstance().gameRenderer;
 
-                EntityDataProvider.getCapability(player).ifPresent(data -> {
+                EntityDataProvider.getExisting(player).ifPresent(data -> {
                     if (IafConfig.sirenShader && data.sirenData.charmedBy == null && renderer.currentEffect() != null) {
                         if (SIREN_SHADER.toString().equals(renderer.currentEffect().getName()))
                             renderer.shutdownEffect();
@@ -169,7 +169,7 @@ public class ClientEvents {
 
         LivingEntity entity = event.getEntity();
 
-        EntityDataProvider.getCapability(entity).ifPresent(data -> {
+        EntityDataProvider.getExisting(entity).ifPresent(data -> {
             for (LivingEntity target : data.miscData.getTargetedByScepter()) {
                 CockatriceBeamRender.render(entity, target, event.getPoseStack(), event.getMultiBufferSource(), event.getPartialTick());
             }

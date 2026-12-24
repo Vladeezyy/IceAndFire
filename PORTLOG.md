@@ -81,6 +81,70 @@ Collected from open issues of `AlexModGuy/Ice_and_Fire` (sorted by reactions and
 - Charges (dragon fire, hydra breath, pixie, bubbles) keep their own `xPower/yPower/zPower` fields:
   `AbstractHurtingProjectile` lost them in 1.20.5, their tick never used the vanilla acceleration.
 
+## Unreleased (2026-12-24): ridden dragons, code audit
+
+- CurseForge report 2026-12-24 (ash_m0use): a dragon does not take off with a rider, or flies straight on and cannot be
+  brought up or down. Version and loader not given; three causes, each reproduced with a real client on a dedicated
+  server (`IAF_NETTEST=flight tools/nettest.sh`: three dragon kinds, from the ground and in the air, the keys pressed as
+  the keyboard does it):
+  - 1.21.2 and newer: a ridden dragon broke no blocks (the server runs no AI step for a mob steered by a player, and
+    the block breaking was in it), so it hung under leaves, dirt and ledges: 2.8 blocks up in 60 ticks under a roof of leaves
+    and dirt, now 22-24. `IafDragonLogic.updateDragonServer` calls it for a ridden dragon.
+  - 1.21.2 and newer: the server read the rider's `zza`, always 0 there, and thought the dragon hovers (0 of 35 ticks of
+    forward flight seen, now 35). It reads `ServerPlayer.getLastClientInput()`.
+  - Fabric 1.21.1: X (down) is also vanilla's "load toolbar" key and only one of two mappings on a key gets the press.
+    `KeyMappingMixin` passes it on. The keys also act only on the player's own mount now.
+- Audit:
+  - 1.21.5 and newer: dragon and sea serpent scale blocks lost the tooltip with their colour (blocks have no tooltip
+    method any more): `BlockItemWithTooltip`.
+  - NeoForge 1.21.11 and newer: `NeoForgeTransfer` kept every item handler a hopper had asked, with its block entity
+    and level, for good (a weak map whose values hold the keys). Self-test: 20 of 20 left before, 0 after.
+  - Every version: the buttons of the myrmex staff screens were never drawn (`addWidget`, as in the original) and were built
+    anew every frame. Drawn now, built when the hive or the page changes; the client scene checks both screens.
+  - Every version: the title screen downloaded the splash texts on the render thread without a read timeout. Now in the
+    background, the mod's own list until it is there.
+  - Every version: every sheep-like animal searched for a cyclops every other tick, and the follow goal stopped while
+    the cyclops lived (a new path search every other tick); an idle myrmex soldier searched its whole follow range every
+    other tick. Once a second / twice a second now.
+  - Every version: the cost tooltip of the bestiary lectern was made and never drawn (as in the original).
+- Left as in the original: the tackle of a ridden dragon only exists on
+  the client (no damage); the dragon view key switches every tick while held.
+- Tests (macOS, 2026-12-24): flight test 39 checks, 0 failed, on every version from 1.21.1 to 26.4 on both loaders. The first runs
+  on 26.3 and 26.1.2 Fabric stopped at "a right click mounts it": the player had picked up the drops of the broken roof, and
+  a dragon is mounted with an empty hand only. The test empties the inventory now.
+- Self-test 0 failed: 1.21.1 NeoForge 82, Fabric 81; 1.21.11 86 / 85; 26.1.2 87 / 85; 26.2 86 / 85; 26.3 87 / 86; 26.4 88 / 87.
+  The generation step orders its chunks with tickets and waits across ticks: a blocking `getChunk` of the first far
+  chunk took 10-60 s in one tick, and the watchdog stopped 1.21.1 NeoForge twice on the busy Mac. Hives are counted near the
+  test's hive only (the world generates its own meanwhile).
+
+## 2.1.13-beta.17 (2026-12-02, every version, Fabric): villagers never became scribes
+
+- CurseForge report 2026-12-01 (1.21.11): villagers did not take the Scribe profession (`iceandfire:scribe`) from the
+  Bestiary Lectern. On Fabric the POI type was registered without its block states: vanilla maps block states to POI
+  types only for its own (`PoiTypes.registerBlockStates` in `PoiTypes.bootstrap`), NeoForge does it for every registered
+  one. `PoiTypes.forState` found nothing for the lectern, so villagers never saw it as a job site. Every version, Fabric
+  only; NeoForge was not affected.
+- Fix: `FabricPlatform.registerAll` registers POI types with `Registry.registerForHolder` and calls
+  `PoiTypes.registerBlockStates` (access widener). A lectern of an older world is found when its chunk section is loaded
+  without saved POI data; in a section that already had POIs saved (a bed, a vanilla job block), break and place it again.
+- Test: self-test check "bestiary lectern is the scribe's job site" (the lectern's POI, the job site tag, the profession
+  accepts it). Before the fix (1.21.11 Fabric): FAIL `no POI`, 83/84. After: all five versions × both loaders pass with 0
+  failed (1.21.1 81 on Fabric and 82 on NeoForge, 1.21.11, 26.1.2 and 26.2 84, 26.3 85 checks).
+- Released as 2.1.13-beta.17 on every version: GitHub pre-releases `v2.1.13-beta.17+<mc>`, CurseForge files (Fabric/NeoForge) 1.21.1 9965734/9965735; 1.21.11 9965736/9965737; 26.1.2 9965738/9965739; 26.2 9965741/9965744; 26.3 9965747/9965748.
+- CI of the release commits: three first runs failed on things unrelated to the fix and passed on a rerun: Maven could not resolve Rampart's build classpath (1.21.11); "myrmex queen stays in her hive under a water entrance" saw hives 3 -> 4 with the queen in her own hive (1.21.1 Fabric; likely the hiveless queen of the check before digging a nest, a race in the test); the 26.3 bug hunt stalled 10 min in `Fuzz.forceArea` waiting for a chunk with no worldgen worker left (the same run passed locally).
+
+## 2.1.13-beta.16 (2026-11-28, 1.21.1 only): lightning dragon charge crash
+
+- CurseForge report 2026-11-28 (no log): the game crashed when a lightning dragon charge was rendered. On 1.21.1 the
+  renderer took `getBuffer(eyes)` and `getBuffer(energySwirl)` first and drew into the first one afterwards: both types use
+  the shared buffer, the second `getBuffer` ended the first batch, `IllegalStateException: Not building!` at the first core
+  vertex. The original (1.20) did not crash, its shared `BufferBuilder` restarted. 1.21.11 and 26.x draw through
+  `IafBufferSource` (a buffer per type), not affected. Fix: each buffer right before drawing into it.
+- Scene: fire, ice and lightning dragon charges hang in front of the camera (`scene_dragon_charges`). The old renderer
+  crashed the NeoForge scene the same way; with the fix NeoForge and Fabric pass with 0 failed checks.
+- Released: GitHub pre-release `v2.1.13-beta.16+1.21.1`, CurseForge files 9859130 (Fabric) and 9859132 (NeoForge).
+  1.21.11, 26.2, 26.3 stay on beta.14, 26.1.2 on beta.15.
+
 ## Next release (2026-11-14, 1.21.11 and 26.x): death worm blast with PuzzlesLib
 
 - CurseForge report 2026-11-11 (2.1.13-beta.10, Fabric 26.3, PuzzlesLib 26.3.17): the server crashed whenever a death worm
@@ -100,6 +164,119 @@ Collected from open issues of `AlexModGuy/Ice_and_Fire` (sorted by reactions and
   0.20). Negative control on the old 26.3 code, Fabric + compat: both blasts fail with `exploded positions is null`. With the
   fix: CI green on mc/1.21.11, mc/26.1.2, mc/26.2, mc/26.3 (self-test NeoForge and Fabric, bug hunt with Lithium and
   PuzzlesLib); 26.3 self-test 43/43 on both loaders.
+
+## Unreleased (2026-11-14): code audit, batches 1 and 2
+
+Branch `multiloader` (1.21.1). Both batches are on this branch:
+- batch 1: 342702d (self-test), d336980 (fixes), 526ec4c and 3669c0a (self-test), dae1202 (gorgon temple worldgen fix);
+- batch 2: 840f77a (fixes), 5f72302 (self-test), 8417eaf (breath strip fix), c11f693 (riding owner check by UUID).
+
+Fixed, batch 1 (d336980; the gorgon temple fix is dae1202):
+- Podium and lectern menus check the block and the reach (an item dupe from far away or after the block was gone).
+- Siren data asks for a sync only when a charm ends; read-only uses of entity data no longer create it.
+- The gorgon head stops at the first block; a hippocampus gets its chest storage as soon as the chest is put in.
+- Dragon positions and hives save and load without a UUID; the hive wander radius loads. Staff edits of a hive add one room or entrance per message.
+- Scepter targets are written where they are read; pathfinding runs on the configured number of threads.
+- The summoning crystal only pulls a dragon bound to a crystal; pending summons and path tracking are cleared when the server stops; myrmex food and villager tag keys are made once.
+- The gorgon temple wrote into neighbouring chunks during world generation ("Accessing PalettedContainer from multiple threads"); it clears water only in the chunk being placed.
+
+Fixed, batch 2 (840f77a and co.):
+
+Multiplayer and PvP:
+- A client may get off a mob but no longer mount one by packet. The rider position a client sends is limited to one step per tick, in a loaded chunk, outside blocks.
+- The riding packet checks the owner by UUID (c11f693): on 1.21.1 `isOwnedBy` looks the owner up in the level's player list.
+- Chains go on no players and no other players' pets. The gorgon head and the cockatrice scepter spare other players' pets and respect PvP and claim mods (attack event); a refused target is asked again at most once a second.
+- The hive packet has an NBT quota of 256 KiB (see the deviations below).
+- The deathworm gauntlet and the scepter keep their use state per player, not in the item.
+- The right click handler runs on the server, main hand only.
+
+Fixes:
+- `isChained()` was inverted: wild dragons fly as long as meant; only chained or tame dragons go to a forge lure.
+- A crystal summon runs after the tick (a `TickTask`; `server.execute` would run it at once), not inside the level's entity tracking callback.
+- A baby dragon rides its owner's shoulder on the server too (1.21.1 `Entity.startRiding` lets a player be a vehicle, so no mixin).
+- The scepter damage names its caster.
+- World data is kept per level (a static list was shared by all dimensions and worlds) and saved only when changed.
+- Fabric: nested drop captures; both `forEachModifier` overloads (`WrapOperation` instead of `Redirect`).
+
+Server performance:
+- Dragon breath: one ray per tick instead of about 100; blocks every 5 ticks with the chances of all hits since; the fire is synced on a change and every 10 ticks, with a stop packet. The strip fix is 8417eaf.
+- Dragonforge: the shape is read every 10 ticks, dragons are lured every 20.
+- Pathfinding: the chunk cache reaches at most 48 blocks past start and end (was 1.5 times the follow range); a path to a moving entity is not restarted every tick.
+- Myrmex: food is searched section by section with a pause after an empty search; cocoons through the block entities, `isInHive` once a tick; far rooms load no chunks; at most 64 aggressors per hive.
+- Death worms and sirens sample their targets instead of reading whole cubes; the siren song packet only on a change.
+- Wild dragons look for mobs within 32 blocks of height (players: the whole range).
+- Animals look for feared mobs about once a second.
+- Dragon parts: the parent is cached, the size is refreshed only when it changes, pushes every other tick.
+- Flight targets of dragons, hippogryphs, birds and cockatrices load no chunks.
+- Dragon caves: a bit mask instead of hash sets, cut to the chunks a feature may write; the lake check reads the region's structure references.
+
+Client:
+- Dragon pose: cubes and poses are looked up by index instead of by name. No per-frame pose cache on 1.21.1 (the cache is on 26.1.2 and 1.21.11; its replay check was run on 26.1.2 only).
+
+Behaviour changes for players (release notes; batch 2 items):
+- Wild dragons fly as long as meant (isChained was inverted); only chained or tame dragons go to a forge lure.
+- Wild dragons look for mobs only within 32 blocks above and below (players: the whole range).
+- Chains go on no players and no other players' pets; the gorgon head and the cockatrice scepter spare other players' pets and respect PvP and claim mods.
+- Animals react to feared mobs within about a second (were every other tick).
+- Breath: blocks change every 5 ticks with the chances of the hits since; the fire packet on a change and every 10 ticks.
+- Myrmex food search pauses after an empty search (food found up to 10 s later).
+- The scepter damage names its caster; the hive packet has an NBT quota of 256 KiB.
+
+Deviations from the audit plan:
+- Hive packet NBT quota: 256 KiB, not the 64 KiB of the plan (the packet had the default 2 MiB). A hive of several hundred rooms must pass; a hive over the quota is not sent (the writer drops it, the reader gets null).
+- Stuck digging of wild dragons stays off: `EntityDragonBase.WILD_DRAGONS_HANDLE_STUCK = false`, as in the original.
+
+Stress, NeoForge 26.1.2, seed 1234567, ms per tick (average, range over runs). "before" = stress base 0409e29; "after" = this batch.
+
+| Scene | before | after |
+|---|---|---|
+| idle (no mod entities, the vanilla base) | 0.86-1.18 | 1.04-1.38 |
+| breath (3 stage-5 fire dragons at a stone wall) | 8.47-9.98 | 1.99-2.40 |
+| hive-cold (40 myrmex workers, no food) | 2.48-3.47 | 2.02-2.41 |
+| hive | 2.06-3.61 | 1.92-2.42 |
+| farm (200 animals, a wild dragon 30 blocks away) | 5.59-7.31 | 5.74-7.30 (run noise 1.6 ms: no change) |
+| worms (2 death worms, 5 sirens) | 5.05-6.88 | 1.91-2.61 |
+| idle-end | 0.65-0.90 | 0.70-1.03 |
+
+p95: breath 12.4-13.8 -> 3.6-4.7; worms 14.8-18.8 -> 3.1-4.0; hive-cold 6.0-8.2 -> 3.7-3.9.
+
+Fabric 26.1.2, one run each. Before: idle 1.01, breath 8.34, hive-cold 2.90, hive 2.93, farm 6.81, worms 4.49, idle-end 0.76. After (fabA, before the breath strip fix): idle 1.17, breath 2.11, hive-cold 2.08, hive 2.39, farm 6.53, worms 2.40, idle-end 0.96.
+
+Behaviour evidence:
+- Breath wall blocks broken (39 checks): before 16058-16305; after 15528-15544. The throttled version before the strip fix broke 11283-11341; 90f6d23 fixed it.
+- Farm: 200/200 animals alive with the fear goal; the same flee counts by the end. Hive, worms and sirens: same as before.
+
+Pregeneration with C2ME (Fabric 26.1.2, C2ME 0.4.0-alpha.0.71+26.1.2, Chunky 1.5.66, radius 1000 = 16129 chunks): before (0409e29) 0:00:57, after 0:01:02, one run each, the same within run noise. No ERROR, "Caused by", ConcurrentModificationException, "Accessing PalettedContainer from multiple threads", "off the server thread" or saved-data warnings in either state; a restart of the same world is clean. Only noise: C2ME's mixin WARN `ca/spottedleaf/starlight/...` (ClassNotFoundException), the same in both states.
+
+Self-test (server, both loaders):
+- 1.21.1 69/69 on both loaders (68/69 before c11f693).
+
+Measured on 26.1.2 (not on 1.21.1; see the 26.1.2 log for the scenes and the method): the MSPT table, the Fabric line, the wall blocks, the pregeneration and the pose cache check are the same numbers as there.
+
+Not done:
+- Stress scene "5 players and 30 villagers, packets per second".
+- Stress scene "flight over new chunks with lakes".
+
+Death worm under a rider (2026-11-15):
+- Fix: a ridden death worm stood still under its rider on a server and was pulled back in sand.
+- Cause 1: since 1.21.2 a mob steered by a player has no server AI (`isEffectiveAi` is false on the server), so the worm's ride goal `EntityGroundAIRide` never ran. On 1.21.1 the goal ran but only set the worm's own input, and the server never moves a player-steered vehicle.
+- Fix 1: the worm moves on the rider's client (`tickRidden`, `getRiddenInput`, `getRiddenSpeed`; 1.8 x movement speed, a quarter sideways, 0.15 backwards, as the goal gave).
+- Cause 2: the server vehicle check (`isEntityCollidingWithAnythingNew` on 1.21.2+, `noCollision` in `handleMoveVehicle` on 1.21.1) counted the sand the worm passes through as collisions and sent the worm back every tick with no log line (641 vehicle corrections in 30 s).
+- Fix 2: mixin `VehiclePassThroughMixin` skips blocks an `ICustomCollisions` mob can pass through (runs only for such mobs, per vehicle move packet, over the mob's box).
+- The rider position limit in `MessageDragonControl` was not the cause and is unchanged.
+- Cause 3: `EntityDeathWorm` adds +0.08 upward motion every tick while `isInSandStrict()` (original 1.20 code, also on the server). At the sand's surface the server's float switched on and off, and each change went to the rider's client as `ClientboundSetEntityMotionPacket`, which replaced the client's own motion. Measured on 26.3 (same code): 206 motion packets for the worm in 30 s in a slow run, 3 in a fast run; not measured on 1.21.1 before the fix.
+- Fix 3: the float runs only on the side that moves the worm: `isControlledByLocalInstance()`. It also removes the needless motion packets. NetTest after the fix (30 s worm ride, NeoForge): 142.9 blocks, 0-1 motion packets for the worm, 0 vehicle corrections, 0 position jumps, dismount OK.
+
+On 1.21.1 the cause differs: the server AI does run there (the ride goal runs on the server), but the server never moved a player-steered vehicle. The mixin wraps the two `noCollision` calls in `handleMoveVehicle`.
+
+NetTest scene (dedicated server + real client): after the dragon flight the player rides a tame death worm in a walled 65x65 sand field for 30 s, turning slowly. All runs below: 0 vehicle corrections from the server, 0 "moved wrongly", rider stayed on, dragon flight 0 corrections, dismount OK.
+
+| Version | Loader | Horizontal path in 30 s | Position jumps > 2 blocks |
+|---|---|---|---|
+| 1.21.1 | NeoForge | 142.9 | 0 |
+| 1.21.1 | Fabric | 142.9 | 0 |
+
+- One "moved too quickly" line for the player itself in each run comes from the test teleporting the player 400-650 blocks back to the start after the flight; it is not about the vehicle.
 
 ## 2.1.13-beta.10 (2026-11-08): crash fixes after the CurseForge report and a code audit (1.21.1)
 
@@ -186,8 +363,40 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
 ## TODO
 
 - [#5297](https://github.com/AlexModGuy/Ice_and_Fire/issues/5297) dragon corpses standing on servers: not reproduced
-  (the client ticks every entity of loaded chunks in 1.21.1, the dead flag is synced data; a dragon received dead
-  starts in the pose since beta.1). Needs a report with the server mods.
+  on 1.21.1 (NeoForge and Fabric). `tools/nettest.sh` now checks it on a dedicated server with a real client
+  (`IAF_NETTEST=corpse` runs only this part): a dragon killed in view, then the client gets the corpse fresh three
+  times: out of tracking range and back while its chunk stays loaded (the corpse keeps its in-memory `DYING` pose),
+  after a reconnect, and after the server unloaded it with its chunk and loaded it from disk. Every copy: dead flag,
+  death progress 20 on the first look, same age, model posed dead by the animator (0.33 rad off the dead pose over all
+  cubes, 34.4 rad off the standing pose). Without the beta.1 `onSyncedDataUpdated` start (as in the original) all
+  three copies fail the first look: progress 0.5, the model in the standing pose (34.6 rad off the dead pose), and the
+  corpse falls over within 2 s; that is the only server-only case found in the mod itself. The issue's screenshot
+  shows a corpse with open eyes (not the dead texture), so the client had the dead flag false: its synced data did not
+  arrive or was misread, which fits the reporter's guess that another mod in their pack caused it. Needs a report
+  with the server mods.
+- [#8](https://github.com/Vladeezyy/IceAndFire/issues/8) hydras threw players out of the world ("Network Protocol Error",
+  CurseForge 2026-11-16, two players): fixed for the next beta, all versions and both loaders. The hydra sent the end
+  of a head's breath as entity event 60 + head; the vanilla client handles 63 itself before the entity (the sniffer's
+  digging sound) and casts the entity to `Sniffer`, so the fourth head ending its breath (4+ heads, target 6+ blocks
+  away) disconnected the client. Now 70-78; 60 (vanilla death poof) is no longer taken as head 0. Reproduced and
+  checked by the hydra fight of the client scene (`SCENE_ONLY=hydra`): Fabric on all five versions, NeoForge and
+  Fabric with the compat mods on 26.3, 0 failed. Not checked: a dedicated server, NeoForge on the other versions.
+  A beta.13 server still sends 63, so server and client need the same version. Later: the dedicated server net test
+  `IAF_NETTEST=hydra` (9 heads, every breath ended over the network, bites, the player's hits on heads, death) passes
+  on all five versions and both loaders; with the old id 60 it fails with `disconnect.packetError`.
+- [#11](https://github.com/Vladeezyy/IceAndFire/issues/11) Fabric: hits on dragon parts and hydra heads never reached
+  the server (found by the hydra net test: 0 of 31 hits on 26.3 Fabric). Fabric asks `AttackEntityCallback` on the client
+  before it sends the attack, and the part handler cancelled it there; the client now passes part hits on. Fixed for
+  the next beta, all versions. Also fixed (bug of the original): a hit on a hydra head hurt the head of the previous
+  hit (`triggerHeadFlags` after the attack). Self-test: hydra and cyclops caves (creature, chests, loot), a hydra after
+  a fight through NBT and a chunk reload, a hit on head 2 hurts head 2.
+- Self-test `dragons alive` failed once (2 of 3, 26.1.2 NeoForge, not again in the rerun); the check now names the
+  dragon that is gone and its last damage.
+- [#9](https://github.com/Vladeezyy/IceAndFire/issues/9) cyclops without a cave (CurseForge question, Raileen,
+  2026-11-16): not a bug. As in the original, wandering cyclopes spawn alone in plains; caves are a beach feature, one
+  try per chunk at its corner, chance 1 in 100, 800+ blocks from spawn, 300 from the last surface structure. 1.21.1
+  probe over 6561 chunks: with the chance set to 1, 37 caves on NeoForge and 33 on Fabric; with the default chance
+  about one cave per 3000-5000 chunks (estimate).
 - Next: play-test feedback.
 
 ## Multiloader split (branch `multiloader`, 2026-10-24)

@@ -53,16 +53,23 @@ public class MessageStartRidingMob implements CustomPacketPayload {
 
             context.enqueueWork(() -> {
                 Player player = context.player();
+                boolean fromClient = context.flow() != net.minecraft.network.protocol.PacketFlow.CLIENTBOUND;
 
-                if (context.flow() == net.minecraft.network.protocol.PacketFlow.CLIENTBOUND) {
+                if (!fromClient) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
+                } else if (message.ride) {
+                    // A client may only get off: it seated forced riders past the saddle, the passenger limit and walls.
+                    // Mounting goes through the click on the mob (mobInteract).
+                    return;
                 }
 
                 if (player != null) {
                     Entity entity = player.level().getEntity(message.dragonId);
 
                     if (entity instanceof ISyncMount && entity instanceof TamableAnimal tamable) {
-                        if (tamable.isOwnedBy(player) && tamable.distanceTo(player) < 14) {
+                        // by UUID: on 1.21.1 isOwnedBy looks the owner up in the level's player list (the mob is in the
+                        // player's level, so a real owner is the same answer)
+                        if (player.getUUID().equals(tamable.getOwnerUUID()) && tamable.distanceTo(player) < 14) {
                             if (message.ride) {
                                 if (message.baby) {
                                     tamable.startRiding(player, true);
@@ -71,8 +78,10 @@ public class MessageStartRidingMob implements CustomPacketPayload {
                                 }
                             } else {
                                 if (message.baby) {
-                                    tamable.stopRiding();
-                                } else {
+                                    if (!fromClient || tamable.getVehicle() == player) {
+                                        tamable.stopRiding();
+                                    }
+                                } else if (!fromClient || player.getVehicle() == tamable) {
                                     player.stopRiding();
                                 }
                             }

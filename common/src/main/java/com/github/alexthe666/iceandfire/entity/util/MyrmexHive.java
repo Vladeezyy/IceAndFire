@@ -30,6 +30,10 @@ import javax.annotation.Nullable;
 import java.util.*;
 
 public class MyrmexHive {
+    // ticks an aggressor is remembered after its last hit
+    private static final int AGRESSOR_MEMORY = 300;
+    // more distinct attackers within that time is a farm or a mass fight; read by every member every other tick
+    private static final int MAX_AGRESSORS = 64;
     private final List<BlockPos> foodRooms = Lists.newArrayList();
     private final List<BlockPos> babyRooms = Lists.newArrayList();
     private final List<BlockPos> miscRooms = Lists.newArrayList();
@@ -38,7 +42,8 @@ public class MyrmexHive {
     private final Map<BlockPos, Direction> entranceBottoms = Maps.newHashMap();
     private final Map<UUID, Integer> playerReputation = Maps.newHashMap();
     private final List<HiveAggressor> villageAgressors = Lists.newArrayList();
-    private final List<UUID> myrmexList = Lists.newArrayList();
+    // Copy on write: worldgen threads add the myrmexes of a new hive while the server thread may save the hives
+    private final List<UUID> myrmexList = new java.util.concurrent.CopyOnWriteArrayList<>();
     public UUID hiveUUID;
     public String colonyName = "";
     public boolean reproduces = true;
@@ -158,18 +163,44 @@ public class MyrmexHive {
     }
 
     public void addOrRenewAgressor(LivingEntity LivingEntityIn, int agressiveLevel) {
+        long gameTime = LivingEntityIn.level().getGameTime();
         for (HiveAggressor hive$villageaggressor : this.villageAgressors) {
             if (hive$villageaggressor.agressor == LivingEntityIn) {
                 hive$villageaggressor.agressionTime = this.tickCounter;
+                hive$villageaggressor.agressionGameTime = gameTime;
                 return;
             }
         }
+        pruneAgressors(gameTime);
+        if (this.villageAgressors.size() >= MAX_AGRESSORS) {
+            // the one that hit longest ago makes room
+            HiveAggressor oldest = this.villageAgressors.get(0);
+            for (HiveAggressor aggressor : this.villageAgressors) {
+                if (aggressor.agressionGameTime < oldest.agressionGameTime) {
+                    oldest = aggressor;
+                }
+            }
+            this.villageAgressors.remove(oldest);
+        }
+        this.villageAgressors.add(new HiveAggressor(LivingEntityIn, this.tickCounter, gameTime, agressiveLevel));
+    }
 
-        this.villageAgressors.add(new HiveAggressor(LivingEntityIn, this.tickCounter, agressiveLevel));
+    /**
+     * Drops dead (or unloaded) and expired aggressors. Only the queen ticks a hive ({@link #tick}): without one the hive
+     * counter stands still, so the game time expires them. With a ticking queen both clocks run alike and tick() has
+     * already dropped these.
+     */
+    private void pruneAgressors(long gameTime) {
+        if (!this.villageAgressors.isEmpty()) {
+            this.villageAgressors.removeIf(aggressor -> !aggressor.agressor.isAlive()
+                || Math.abs(this.tickCounter - aggressor.agressionTime) > AGRESSOR_MEMORY
+                || gameTime - aggressor.agressionGameTime > AGRESSOR_MEMORY);
+        }
     }
 
     @Nullable
     public LivingEntity findNearestVillageAggressor(LivingEntity LivingEntityIn) {
+        pruneAgressors(LivingEntityIn.level().getGameTime());
         double d0 = Double.MAX_VALUE;
         int previousAgressionLevel = 0;
         HiveAggressor hive$villageaggressor = null;
@@ -216,7 +247,7 @@ public class MyrmexHive {
         while (iterator.hasNext()) {
             HiveAggressor hive$villageaggressor = iterator.next();
 
-            if (!hive$villageaggressor.agressor.isAlive() || Math.abs(this.tickCounter - hive$villageaggressor.agressionTime) > 300) {
+            if (!hive$villageaggressor.agressor.isAlive() || Math.abs(this.tickCounter - hive$villageaggressor.agressionTime) > AGRESSOR_MEMORY) {
                 iterator.remove();
             }
         }
@@ -298,7 +329,8 @@ public class MyrmexHive {
         }
         this.colonyName = compound.getString("ColonyName");
         this.villageRadius = compound.getInt("Radius");
-        if (compound.hasUUID("WanderRadius")) {
+        // an int: read as a UUID, the saved radius never loaded
+        if (compound.contains("WanderRadius", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) {
             this.wanderRadius = compound.getInt("WanderRadius");
         }
         this.lastAddDoorTimestamp = compound.getInt("Stable");
@@ -310,7 +342,10 @@ public class MyrmexHive {
         this.myrmexList.clear();
         for (int i = 0; i < hiveMembers.size(); ++i) {
             CompoundTag CompoundNBT = hiveMembers.getCompound(i);
-            this.myrmexList.add(CompoundNBT.getUUID("MyrmexUUID"));
+            // a member without its UUID threw while loading the world
+            if (CompoundNBT.hasUUID("MyrmexUUID")) {
+                this.myrmexList.add(CompoundNBT.getUUID("MyrmexUUID"));
+            }
         }
         ListTag foodRoomList = compound.getList("FoodRooms", 10);
         this.foodRooms.clear();
@@ -343,7 +378,10 @@ public class MyrmexHive {
             CompoundTag CompoundNBT = entranceBottomsList.getCompound(i);
             this.entranceBottoms.put(new BlockPos(CompoundNBT.getInt("X"), CompoundNBT.getInt("Y"), CompoundNBT.getInt("Z")), Direction.from2DDataValue(CompoundNBT.getInt("Facing")));
         }
-        hiveUUID = compound.getUUID("HiveUUID");
+        // a hive without its id keeps the one it was made with (getUUID threw while loading the world)
+        if (compound.hasUUID("HiveUUID")) {
+            hiveUUID = compound.getUUID("HiveUUID");
+        }
         ListTag nbttaglist1 = compound.getList("Players", 10);
         this.playerReputation.clear();
         for (int j = 0; j < nbttaglist1.size(); ++j) {
@@ -382,6 +420,9 @@ public class MyrmexHive {
         compound.putInt("ACZ", this.centerHelper.getZ());
         ListTag hiveMembers = new ListTag();
         for (UUID memberUUID : this.myrmexList) {
+            if (memberUUID == null) {
+                continue;
+            }
             CompoundTag CompoundNBT = new CompoundTag();
             CompoundNBT.putUUID("MyrmexUUID", memberUUID);
             hiveMembers.add(CompoundNBT);
@@ -435,7 +476,10 @@ public class MyrmexHive {
             entranceBottomsList.add(CompoundNBT);
         }
         compound.put("EntranceBottoms", entranceBottomsList);
-        compound.putUUID("HiveUUID", this.hiveUUID);
+        // a hive without its id threw here on every autosave
+        if (this.hiveUUID != null) {
+            compound.putUUID("HiveUUID", this.hiveUUID);
+        }
         ListTag nbttaglist1 = new ListTag();
 
         for (UUID s : this.playerReputation.keySet()) {
@@ -614,6 +658,30 @@ public class MyrmexHive {
      * 1.20.1 replaced the whole hive with the data of the client (reputation, members, owner...).
      */
     public void applyStaffEdits(MyrmexHive edited, Player player) {
+        // The screens add one room or entrance per message: a bigger edit is not from them (a client could send thousands
+        // of rooms, merged on the main thread and kept in the save)
+        int current = this.foodRooms.size() + this.babyRooms.size() + this.miscRooms.size() + this.entrances.size() + this.entranceBottoms.size();
+        int sent = edited.foodRooms.size() + edited.babyRooms.size() + edited.miscRooms.size() + edited.entrances.size() + edited.entranceBottoms.size();
+        if (sent > current + 1) {
+            return;
+        }
+        Set<BlockPos> known = new HashSet<>(current);
+        known.addAll(this.foodRooms);
+        known.addAll(this.babyRooms);
+        known.addAll(this.miscRooms);
+        known.addAll(this.entrances.keySet());
+        known.addAll(this.entranceBottoms.keySet());
+        Set<BlockPos> added = new HashSet<>();
+        for (List<BlockPos> rooms : List.of(edited.foodRooms, edited.babyRooms, edited.miscRooms, List.copyOf(edited.entrances.keySet()), List.copyOf(edited.entranceBottoms.keySet()))) {
+            for (BlockPos pos : rooms) {
+                if (!known.contains(pos)) {
+                    added.add(pos);
+                }
+            }
+        }
+        if (added.size() > 1) {
+            return;
+        }
         this.reproduces = edited.reproduces;
         mergeRooms(this.foodRooms, edited.foodRooms, player);
         mergeRooms(this.babyRooms, edited.babyRooms, player);
@@ -628,9 +696,11 @@ public class MyrmexHive {
     }
 
     private static void mergeRooms(List<BlockPos> rooms, List<BlockPos> edited, Player player) {
-        rooms.removeIf(pos -> !edited.contains(pos));
+        Set<BlockPos> keep = new HashSet<>(edited);
+        rooms.removeIf(pos -> !keep.contains(pos));
+        Set<BlockPos> present = new HashSet<>(rooms);
         for (BlockPos pos : edited) {
-            if (!rooms.contains(pos) && canAddRoom(pos, player)) {
+            if (canAddRoom(pos, player) && present.add(pos)) {
                 rooms.add(pos);
             }
         }
@@ -665,12 +735,16 @@ public class MyrmexHive {
 
     class HiveAggressor {
         public LivingEntity agressor;
+        // hive ticks (queen)
         public int agressionTime;
+        // game time of the last hit: expires it in a hive that is not ticked
+        public long agressionGameTime;
         public int agressionLevel;
 
-        HiveAggressor(LivingEntity agressorIn, int agressionTimeIn, int agressionLevel) {
+        HiveAggressor(LivingEntity agressorIn, int agressionTimeIn, long agressionGameTimeIn, int agressionLevel) {
             this.agressor = agressorIn;
             this.agressionTime = agressionTimeIn;
+            this.agressionGameTime = agressionGameTimeIn;
             this.agressionLevel = agressionLevel;
         }
     }

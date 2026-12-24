@@ -7,11 +7,14 @@
     "ItemStackMixin",
     "LivingEntityMixin",
     "MobMixin",
-    "ProjectileMixin"
+    "ProjectileMixin",
+    "ProjectileWeaponItemMixin",
+    "ReequipItemMixin"
   ],
   "client": [
     "client.CameraMixin",
     "client.ChestRendererMixin",
+    "client.KeyMappingMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
     "client.PlayerRendererMixin"

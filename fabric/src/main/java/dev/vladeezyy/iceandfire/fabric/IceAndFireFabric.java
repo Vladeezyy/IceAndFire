@@ -93,7 +93,16 @@ public final class IceAndFireFabric implements ModInitializer {
             IafBus.post(new dev.vladeezyy.iceandfire.bus.ServerAboutToStartEvent(server));
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> IceAndFire.onServerStarted());
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> FabricPlatform.server = null);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            FabricPlatform.server = null;
+            IceAndFire.onServerStopped();
+        });
+        // saved data taken on the server thread before the level generates (the worldgen threads read IafSavedData's cache);
+        // in a phase before the default one, as another listener may already generate chunks
+        net.minecraft.resources.ResourceLocation savedDataPhase = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "saved_data");
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.addPhaseOrdering(savedDataPhase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register(savedDataPhase, (server, level) -> com.github.alexthe666.iceandfire.world.IafSavedData.onLevelLoad(level));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.UNLOAD.register((server, level) -> com.github.alexthe666.iceandfire.world.IafSavedData.onLevelUnload(level));
         registerGameEvents();
 
         IceAndFire.PROXY.setup();
@@ -158,6 +167,9 @@ public final class IceAndFireFabric implements ModInitializer {
             TileEntityDragonforge core = input.getCore();
             return core != null ? InventoryStorage.of(core, side) : null;
         }, IafTileEntityRegistry.DRAGONFORGE_INPUT.get());
+        // the podium, lectern and forge core are containers, which hoppers use as they are; the jar is not
+        ItemStorage.SIDED.registerForBlockEntity((jar, side) -> side == net.minecraft.core.Direction.DOWN ? new PixieJarStorage(jar) : null,
+            IafTileEntityRegistry.PIXIE_JAR.get());
     }
 
     /** VillagerTradesEvent per level: the listener fills one map, only the list of the level Fabric asks for is kept */
@@ -183,8 +195,31 @@ public final class IceAndFireFabric implements ModInitializer {
     private static void registerGameEvents() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> IafBus.post(new dev.vladeezyy.iceandfire.bus.EntityJoinLevelEvent(entity, level)));
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !IafBus.post(new dev.vladeezyy.iceandfire.bus.LivingDeathEvent(entity, source)));
-        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
-            IafBus.post(new dev.vladeezyy.iceandfire.bus.AttackEntityEvent(player, entity)) ? InteractionResult.FAIL : InteractionResult.PASS);
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            // NeoForge's IItemExtension#onLeftClickEntity: an uncharged troll weapon does not hit
+            net.minecraft.world.item.ItemStack held = player.getMainHandItem();
+            if (held.getItem() instanceof com.github.alexthe666.iceandfire.item.ItemTrollWeapon weapon && weapon.onLeftClickEntity(held, player, entity)) {
+                return InteractionResult.FAIL;
+            }
+            // A hit on a part (dragon, hydra head) goes to the server as a vanilla attack, where the mod's handler turns it
+            // into a hit on the parent. Fabric asks this callback on the client before it sends the attack, and a FAIL
+            // there drops the packet: the client has no parent of a part, the handler cancelled every such hit and no hit
+            // on a part reached the server (NeoForge asks its event after the packet is sent)
+            if (level.isClientSide() && entity instanceof com.github.alexthe666.iceandfire.entity.EntityMutlipartPart) {
+                return InteractionResult.PASS;
+            }
+            return IafBus.post(new dev.vladeezyy.iceandfire.bus.AttackEntityEvent(player, entity)) ? InteractionResult.FAIL : InteractionResult.PASS;
+        });
+        // NeoForge's supportsEnchantment / isPrimaryItemFor: the tide trident takes Piercing
+        net.fabricmc.fabric.api.item.v1.EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
+            if (stack.getItem() instanceof com.github.alexthe666.iceandfire.item.ItemTideTrident trident) {
+                boolean allowed = context == net.fabricmc.fabric.api.item.v1.EnchantingContext.PRIMARY ? trident.isPrimaryItemFor(stack, enchantment) : trident.supportsEnchantment(stack, enchantment);
+                if (allowed) {
+                    return net.fabricmc.fabric.api.util.TriState.TRUE;
+                }
+            }
+            return net.fabricmc.fabric.api.util.TriState.DEFAULT;
+        });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
             !IafBus.post(new dev.vladeezyy.iceandfire.bus.BlockEvent.BreakEvent(level, pos, state, player)));
         EntityTrackingEvents.START_TRACKING.register((target, player) -> IafBus.post(new dev.vladeezyy.iceandfire.bus.PlayerEvent.StartTracking(player, target)));

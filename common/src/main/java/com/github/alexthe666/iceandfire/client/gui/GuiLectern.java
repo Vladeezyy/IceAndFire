@@ -228,7 +228,10 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
                     list.add(Component.literal(textformatting + "" + s).getVisualOrderText());
                 }
 
-                this.renderTooltip(ms, mouseX, mouseY);
+                // the original made this list and never drew it
+                if (!list.isEmpty()) {
+                    ms.renderTooltip(this.minecraft.font, list, mouseX, mouseY);
+                }
                 break;
             }
         }

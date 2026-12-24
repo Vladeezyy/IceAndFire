@@ -112,7 +112,15 @@ public final class FabricPlatform implements Platform {
             }
             Registry registry = BuiltInRegistries.REGISTRY.get(registryId);
             for (Pending entry : entries) {
-                Registry.register(registry, entry.id(), entry.factory().get());
+                Object value = entry.factory().get();
+                if (registry == BuiltInRegistries.POINT_OF_INTEREST_TYPE) {
+                    // NeoForge maps the block states of registered POI types itself, vanilla only its own: without this
+                    // villagers do not see the Bestiary Lectern and never become scribes
+                    net.minecraft.core.Holder<net.minecraft.world.entity.ai.village.poi.PoiType> poi = Registry.registerForHolder(BuiltInRegistries.POINT_OF_INTEREST_TYPE, entry.id(), (net.minecraft.world.entity.ai.village.poi.PoiType) value);
+                    net.minecraft.world.entity.ai.village.poi.PoiTypes.registerBlockStates(poi, poi.value().matchingStates());
+                } else {
+                    Registry.register(registry, entry.id(), value);
+                }
             }
         }
         if (!PENDING.isEmpty()) {
@@ -212,6 +220,13 @@ public final class FabricPlatform implements Platform {
     @Override
     public boolean canEntityGrief(Level level, @Nullable Entity entity) {
         return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    }
+
+    @Override
+    public boolean canPlayerAttack(Player player, Entity target) {
+        // FAIL is a refusal and SUCCESS means another mod handled the hit itself: only PASS lets the attack go on
+        return net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.invoker()
+            .interact(player, player.level(), InteractionHand.MAIN_HAND, target, null) == net.minecraft.world.InteractionResult.PASS;
     }
 
     @Override

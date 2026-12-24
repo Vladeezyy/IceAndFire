@@ -51,6 +51,12 @@ public final class DevScene {
 
     private static final boolean ENABLED = Boolean.getBoolean("iceandfire.scene");
     private static final String WORLD = "iaf_scene";
+    /** SCENE_ONLY=hydra: only the setup, the stage and the hydra fight */
+    private static final boolean HYDRA_ONLY = "hydra".equals(System.getenv("SCENE_ONLY"));
+    private static boolean registeringHydra;
+    /** SCENE_ONLY=thaumaturge (NeoForge, -Pwith_thaumaturge): only the setup and the Thaumaturge tooltips (ThaumaturgeScene) */
+    private static final boolean THAUMATURGE_ONLY = "thaumaturge".equals(System.getenv("SCENE_ONLY"));
+    private static boolean registeringThaumaturge;
     private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
     /** The close-ups start at tick 800, one creature every 30 ticks; END leaves room for 40 of them. */
     private static final int END = 800 + 40 * 30;
@@ -68,9 +74,67 @@ public final class DevScene {
         () -> new ItemStack(IafItemRegistry.DEATHWORM_YELLOW_HELMET.get()));
 
     static {
+        if (THAUMATURGE_ONLY) {
+            registeringThaumaturge = true;
+            at(40, mc -> server(mc, DevScene::setup));
+            at(ThaumaturgeScene.steps(60), mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+            registeringThaumaturge = false;
+        }
         at(40, mc -> server(mc, DevScene::setup));
         at(45, mc -> mc.options.hideGui = true);
         at(60, mc -> server(mc, DevScene::buildStage));
+        // Particles in front of a black wall, drawn or not (CurseForge report 2026-11-16, GitHub #6: "all particles in the
+        // game are not rendered"): the frame is compared with the same frame before the particles. Vanilla ones in the
+        // middle, first alone, then next to the mod's at both sides (on 1.21.1 the mod's own were never drawn)
+        // as early as the stage allows: on a busy machine the wall was not drawn yet ten ticks later
+        at(61, mc -> server(mc, DevScene::particleWall));
+        particleCheck(74, "vanilla particles drawn");
+        at(91, mc -> grabPixels(mc, pixels -> DevScene.modParticleReference = pixels));
+        for (int t = 92; t < 117; t++) {
+            at(t, DevScene::spawnModParticles);
+        }
+        at(102, mc -> grabPixels(mc, pixels -> {
+            int changed = changedPixels(DevScene.modParticleReference, pixels, false);
+            check("mod particles drawn", changed >= 2000, changed + " pixels changed at the sides");
+        }));
+        particleCheck(97, "vanilla particles drawn next to the mod's");
+        // the ghost's scare and the siren's charm drawn in front of the camera (models in the particle pass)
+        at(104, mc -> server(mc, p -> place(level(p), IafEntityRegistry.GHOST.get(), particleWallAt().offset(-5, 0, 2), 0)));
+        at(112, mc -> {
+            for (Entity e : mc.level.entitiesForRendering()) {
+                if (e instanceof com.github.alexthe666.iceandfire.entity.EntityGhost) {
+                    IceAndFire.PROXY.spawnParticle(com.github.alexthe666.iceandfire.enums.EnumParticles.Ghost_Appearance, mc.player.getX(), mc.player.getY(), mc.player.getZ(), e.getId(), 0, 0);
+                }
+            }
+            IceAndFire.PROXY.spawnParticle(com.github.alexthe666.iceandfire.enums.EnumParticles.Siren_Appearance, mc.player.getX(), mc.player.getY(), mc.player.getZ(), 0, 0, 0);
+        });
+        at(116, mc -> shot(mc, "particles_appearances"));
+        at(117, mc -> {
+            mc.particleEngine.setLevel(mc.level); // 1.21.1: clearParticles is private, setLevel clears
+            server(mc, p -> {
+                particleWallRemove(level(p));
+                level(p).getEntities(IafEntityRegistry.GHOST.get(), new net.minecraft.world.phys.AABB(particleWallAt()).inflate(10), e -> true).forEach(Entity::discard);
+            });
+        });
+        if ("particles".equals(System.getenv("SCENE_ONLY"))) {
+            at(119, mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+        }
+        // SCENE_ONLY=hydra: the hydra fight alone, right after the stage
+        if (HYDRA_ONLY) {
+            int end = hydraFight(120);
+            registeringHydra = true;
+            at(end, mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+            registeringHydra = false;
+        }
         at(120, mc -> server(mc, DevScene::dragons));
         at(130, mc -> server(mc, p -> look(p, stage.offset(0, 8, 38), stage.offset(0, 3, 20))));
         at(220, mc -> shot(mc, "dragons"));
@@ -140,7 +204,16 @@ public final class DevScene {
             new com.github.alexthe666.iceandfire.inventory.ContainerDragonForge(0, mc.player.getInventory()), mc.player.getInventory(),
             net.minecraft.network.chat.Component.translatable("iceandfire.fire_dragon_forge"))));
         at(765, mc -> shot(mc, "gui_dragonforge"));
-        at(770, mc -> mc.setScreen(null));
+        // The screens of the myrmex staff: their buttons worked but were never drawn
+        at(766, DevScene::myrmexStaff);
+        at(771, mc -> myrmexButtons(mc, "gui_myrmex_staff", 9));
+        at(772, mc -> mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiMyrmexAddRoom(
+            new ItemStack(com.github.alexthe666.iceandfire.item.IafItemRegistry.MYRMEX_JUNGLE_STAFF.get()), BlockPos.ZERO, net.minecraft.core.Direction.NORTH)));
+        at(777, mc -> myrmexButtons(mc, "gui_myrmex_room", 5));
+        at(778, mc -> {
+            IceAndFire.PROXY.setReferencedHive(null);
+            mc.setScreen(null);
+        });
         // Stone statues of every living creature (CurseForge report 2026-11-01: a statue crashed the game and the world
         // would not load again), then a gorgon turning live mobs to stone the way it does in its temple
         at(END - 380, mc -> {
@@ -156,13 +229,24 @@ public final class DevScene {
         // crashed the client, "ClientLevel cannot be cast to ServerLevel"; the hydra breath and the sea serpent bubbles
         // the same way on 1.21.11 and newer)
         at(END + 20, mc -> server(mc, DevScene::projectiles));
+        // the dragons' charges hanging in front of the camera (CurseForge report 2026-11-28: the lightning charge crashed
+        // the client on 1.21.1, "Not building!", two buffers taken before drawing into the first)
+        at(END + 40, mc -> shot(mc, "dragon_charges"));
         at(END + 150, mc -> server(mc, DevScene::checkProjectiles));
         // A mob on a chain tied to a wall by a click with an empty hand (crash audit 2026-11-08): the click fires on the client
         // too, which made a knot of its own, without an entity id on 26.2 and newer, and crashed on it at the second hand
         at(END + 160, mc -> server(mc, DevScene::chainSetup));
         at(END + 185, DevScene::chainClick);
         at(END + 205, mc -> server(mc, DevScene::checkChain));
-        at(END + 225, mc -> {
+        // the same vanilla particles after everything else the scene showed
+        at(END + 206, mc -> server(mc, DevScene::particleWall));
+        particleCheck(END + 212, "vanilla particles drawn at the end");
+        at(END + 229, mc -> {
+            mc.particleEngine.setLevel(mc.level); // 1.21.1: clearParticles is private, setLevel clears
+            server(mc, p -> particleWallRemove(level(p)));
+        });
+        int hydraEnd = hydraFight(END + 240);
+        at(hydraEnd, mc -> {
             IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
             mc.stop();
         });
@@ -270,6 +354,12 @@ public final class DevScene {
             shot.setPos(pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5);
             shot.setDeltaMovement(0, -0.1, 0);
         }
+        // without an owner and a power they stay where they are put
+        x = -4;
+        for (EntityType<?> type : List.<EntityType<?>>of(IafEntityRegistry.FIRE_DRAGON_CHARGE.get(), IafEntityRegistry.ICE_DRAGON_CHARGE.get(), IafEntityRegistry.LIGHTNING_DRAGON_CHARGE.get())) {
+            place(level, type, top(level, at.offset(x, 0, -6)), 0).setDeltaMovement(0, 0, 0);
+            x += 4;
+        }
     }
 
     private static void checkProjectiles(ServerPlayer player) {
@@ -282,6 +372,7 @@ public final class DevScene {
         items.forEach(Entity::discard);
         level.getEntities(IafEntityRegistry.STYMPHALIAN_FEATHER.get(), new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(100), e -> true).forEach(Entity::discard);
         level.getEntities(EntityType.PIG, box, e -> true).forEach(Entity::discard);
+        level.getEntities((Entity) null, box, e -> e instanceof com.github.alexthe666.iceandfire.entity.EntityDragonCharge).forEach(Entity::discard);
     }
 
     private static BlockPos chainWall;
@@ -328,6 +419,395 @@ public final class DevScene {
         chainedPig.discard();
     }
 
+    private static int[] particleReference;
+    private static int[] modParticleReference;
+
+    private static BlockPos particleWallAt() {
+        return stage.offset(0, 0, -40);
+    }
+
+    /** A black wall 13 x 9 at the far end of the stage, the camera 8 blocks in front of it. */
+    private static void particleWall(ServerPlayer player) {
+        ServerLevel level = level(player);
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dy = 0; dy < 9; dy++) {
+                level.setBlock(particleWallAt().offset(dx, dy, 0), Blocks.COAL_BLOCK.defaultBlockState(), 2);
+            }
+        }
+        hover(player);
+        look(player, particleWallAt().offset(0, 4, 8), particleWallAt().offset(0, 4, 0));
+    }
+
+    private static void particleWallRemove(ServerLevel level) {
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dy = 0; dy < 9; dy++) {
+                level.setBlock(particleWallAt().offset(dx, dy, 0), Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    /** Reference frame at t0, vanilla particles for 15 ticks, then the check (16 ticks in all). */
+    private static void particleCheck(int t0, String name) {
+        at(t0, mc -> grabPixels(mc, pixels -> DevScene.particleReference = pixels));
+        for (int t = t0 + 1; t < t0 + 16; t++) {
+            at(t, DevScene::spawnParticles);
+        }
+        at(t0 + 16, mc -> {
+            String count = mc.particleEngine.countParticles();
+            int live = Integer.parseInt(count.substring(count.lastIndexOf(' ') + 1));
+            grabPixels(mc, pixels -> {
+                int changed = changedPixels(DevScene.particleReference, pixels, true);
+                int wall = darkPixels(DevScene.particleReference);
+                // only pixels dark in the reference count: without the wall in it (not drawn yet) there is nothing to compare
+                // the wall fills most of the middle once the camera looks at it; part of it: still turning or not drawn yet
+                if (wall < middlePixels(pixels) / 4) {
+                    check(name + " (wall not drawn yet, see the later checks)", live >= 300, live + " live (" + count + "), wall " + wall + " pixels in the reference");
+                } else {
+                    check(name, live >= 300 && changed >= 300, live + " live (" + count + "), " + changed + " pixels changed in the middle, wall " + wall);
+                }
+            });
+            shot(mc, "particles_" + t0);
+        });
+    }
+
+    /** End rods and flames on a grid 2 blocks in front of the wall, straight into the engine (no particle option filter). */
+    private static void spawnParticles(Minecraft mc) {
+        BlockPos wall = particleWallAt();
+        for (int i = -4; i <= 4; i++) {
+            for (int j = 0; j < 5; j++) {
+                double x = wall.getX() + 0.5 + i * 0.6;
+                double y = wall.getY() + 2.5 + j * 0.6;
+                double z = wall.getZ() + 2.5;
+                mc.particleEngine.createParticle(j % 2 == 0 ? net.minecraft.core.particles.ParticleTypes.END_ROD : net.minecraft.core.particles.ParticleTypes.FLAME, x, y, z, 0, 0, 0);
+            }
+        }
+    }
+
+    /** One of each quad particle of the mod (not the appearances) at both sides of the wall, out of the middle of the frame. */
+    private static void spawnModParticles(Minecraft mc) {
+        BlockPos wall = particleWallAt();
+        for (com.github.alexthe666.iceandfire.enums.EnumParticles type : com.github.alexthe666.iceandfire.enums.EnumParticles.values()) {
+            if (type.name().endsWith("Appearance")) {
+                continue;
+            }
+            for (int side = -1; side <= 1; side += 2) {
+                IceAndFire.PROXY.spawnParticle(type, wall.getX() + 0.5 + side * 5.5, wall.getY() + 1 + type.ordinal() * 0.6, wall.getZ() + 1.5, 0, 0, 0, 1);
+            }
+        }
+    }
+
+    private static int particleWidth;
+
+    /** The pixels of the last frame (1.21.1 reads the frame buffer at once). */
+    private static void grabPixels(Minecraft mc, Consumer<int[]> sink) {
+        try (com.mojang.blaze3d.platform.NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            particleWidth = image.getWidth();
+            sink.accept(image.getPixelsRGBA());
+        }
+    }
+
+    /** Pixels of the middle third (across) or of the outer thirds, rows 15-85 %, dark in the reference frame (the wall) and at least 48 brighter in a channel now. */
+    /** Pixels of the middle third, rows 15-85 % */
+    private static int middlePixels(int[] frame) {
+        int rows = frame.length / particleWidth;
+        return (particleWidth * 2 / 3 - particleWidth / 3) * (rows * 85 / 100 - rows * 15 / 100);
+    }
+
+    /** Pixels of the middle third, rows 15-85 %, dark in the frame (the black wall) */
+    private static int darkPixels(int[] frame) {
+        if (frame == null) {
+            return 0;
+        }
+        int dark = 0;
+        int rows = frame.length / particleWidth;
+        for (int i = 0; i < frame.length; i++) {
+            int column = i % particleWidth;
+            int row = i / particleWidth;
+            if (column < particleWidth / 3 || column >= particleWidth * 2 / 3 || row < rows * 15 / 100 || row > rows * 85 / 100) {
+                continue;
+            }
+            int a = frame[i];
+            if ((a >> 16 & 255) < 48 && (a >> 8 & 255) < 48 && (a & 255) < 48) {
+                dark++;
+            }
+        }
+        return dark;
+    }
+
+    private static int changedPixels(int[] reference, int[] pixels, boolean middle) {
+        if (reference == null || reference.length != pixels.length) {
+            return -1;
+        }
+        int changed = 0;
+        for (int i = 0; i < pixels.length; i++) {
+            int column = i % particleWidth;
+            int row = i / particleWidth;
+            int rows = pixels.length / particleWidth;
+            if ((column >= particleWidth / 3 && column < particleWidth * 2 / 3) != middle || row < rows * 15 / 100 || row > rows * 85 / 100) {
+                continue;
+            }
+            int a = reference[i];
+            int b = pixels[i];
+            // only on the black wall: the landscape around it changes by itself (chunks, leaves, clouds)
+            if ((a >> 16 & 255) >= 48 || (a >> 8 & 255) >= 48 || (a & 255) >= 48) {
+                continue;
+            }
+            if (Math.abs((a >> 16 & 255) - (b >> 16 & 255)) >= 48 || Math.abs((a >> 8 & 255) - (b >> 8 & 255)) >= 48 || Math.abs((a & 255) - (b & 255)) >= 48) {
+                changed++;
+            }
+        }
+        return changed;
+    }
+
+    // The hydra fight (GitHub #8, Fabric: "hydras crashing your game", near a hydra in a fight)
+    private static com.github.alexthe666.iceandfire.entity.EntityHydra fightHydra;
+    private static final java.util.Set<Integer> hydraHeadCounts = new java.util.TreeSet<>();
+    private static int hydraBreaths;
+    private static int hydraSevered;
+    private static int hydraStrikes;
+    private static int hydraHits;
+    private static int playerHurt;
+    private static int hydraArrows;
+    private static boolean hydraDying;
+    private static final java.util.Set<Integer> seenBreaths = new java.util.HashSet<>();
+
+    /** A survival player the hydra fights from tick t0: breath from afar, bites up close, heads cut off and grown back,
+     *  hydra arrows both ways, the hydra heart in hand, then its death in front of the camera. Returns the tick after it. */
+    private static int hydraFight(int t0) {
+        boolean previous = registeringHydra;
+        registeringHydra = true;
+        at(t0, mc -> server(mc, DevScene::hydraSetup));
+        for (int t = t0 + 1; t < t0 + 470; t++) {
+            at(t, DevScene::hydraObserve);
+        }
+        for (int t = t0 + 10; t < t0 + 350; t += 10) {
+            at(t, mc -> server(mc, p -> {
+                if (p.isAlive()) {
+                    p.setHealth(p.getMaxHealth());
+                }
+            }));
+        }
+        // the camera after the hydra (it walks and is knocked back)
+        for (int t = t0 + 25; t < t0 + 350; t += 20) {
+            at(t, mc -> server(mc, p -> {
+                if (fightHydra != null && fightHydra.isAlive()) {
+                    BlockPos h = fightHydra.blockPosition();
+                    look(p, p.blockPosition().above(2), h.above());
+                }
+            }));
+        }
+        // up close: the player cuts at the heads (the client's attack on the client copy of a part, as a click does)
+        for (int t = t0 + 30; t < t0 + 150; t += 13) {
+            at(t, mc -> hydraAttack(mc, true));
+        }
+        at(t0 + 20, mc -> server(mc, p -> hydraStand(p, 3)));
+        // afar: it breathes; all nine heads, then one (which grows into two at once)
+        at(t0 + 150, mc -> server(mc, p -> {
+            hydraStand(p, 11);
+            fightHydra.setHeadCount(9);
+        }));
+        // every head breathes, so every head stops breathing (GitHub #8: the stop of the fourth head is entity event 63,
+        // which the vanilla client takes for a sniffer's and casts the hydra to Sniffer)
+        at(t0 + 152, mc -> server(mc, p -> {
+            for (int i = 0; i < fightHydra.getHeadCount(); i++) {
+                fightHydra.isBreathing[i] = true;
+                level(p).broadcastEntityEvent(fightHydra, (byte) (50 + i));
+            }
+        }));
+        at(t0 + 165, mc -> server(mc, DevScene::hydraArrows));
+        at(t0 + 200, mc -> shot(mc, "hydra_breath"));
+        // the nine breaths are over (60 ticks each); without a target no new one starts: the client got every head's end
+        at(t0 + 216, mc -> server(mc, p -> {
+            fightHydra.setNoAi(true);
+            fightHydra.setTarget(null);
+        }));
+        at(t0 + 228, mc -> {
+            StringBuilder breathing = new StringBuilder();
+            for (Entity e : mc.level.entitiesForRendering()) {
+                if (e instanceof com.github.alexthe666.iceandfire.entity.EntityHydra hydra) {
+                    for (int i = 0; i < com.github.alexthe666.iceandfire.entity.EntityHydra.HEADS; i++) {
+                        if (hydra.isBreathing[i]) {
+                            breathing.append(i).append(' ');
+                        }
+                    }
+                }
+            }
+            check("hydra breath ends on the client", breathing.isEmpty(), "still breathing: " + breathing);
+        });
+        at(t0 + 230, mc -> server(mc, p -> {
+            fightHydra.setNoAi(false);
+            fightHydra.setTarget(p);
+            fightHydra.setHeadCount(1);
+        }));
+        // up close again with the heart in hand, the hydra on fire (heads drop instead of growing back)
+        at(t0 + 250, mc -> server(mc, p -> {
+            hydraStand(p, 3);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(IafItemRegistry.HYDRA_HEART.get()));
+            fightHydra.setHeadCount(5);
+            fightHydra.igniteForSeconds(6);
+        }));
+        for (int t = t0 + 260; t < t0 + 340; t += 13) {
+            at(t, mc -> hydraAttack(mc, false));
+        }
+        at(t0 + 300, mc -> shot(mc, "hydra_fight"));
+        at(t0 + 345, mc -> server(mc, DevScene::hydraKill));
+        at(t0 + 355, mc -> shot(mc, "hydra_death"));
+        // a second hydra kills the player, who respawns
+        at(t0 + 380, mc -> server(mc, DevScene::hydraKillsPlayer));
+        at(t0 + 440, mc -> {
+            check("player killed by the hydra", hydraKilledPlayer, mc.player.getHealth());
+            mc.player.respawn();
+        });
+        at(t0 + 470, mc -> {
+            check("player respawned", mc.player.isAlive(), mc.player.getHealth());
+            check("hydra breathed at the player", hydraBreaths > 0, hydraBreaths + " breaths on the client");
+            check("hydra bit the player", hydraStrikes > 0 && playerHurt > 0, hydraStrikes + " strikes, player hurt " + playerHurt + " ticks");
+            check("hydra hit by the player", hydraHits >= 5, hydraHits);
+            check("hydra head cut off", hydraSevered > 0, hydraSevered + " ticks with a severed head");
+            check("hydra head counts changed", hydraHeadCounts.size() >= 4 && hydraHeadCounts.contains(9), hydraHeadCounts);
+            check("hydra arrows on the client", hydraArrows > 0, hydraArrows);
+            check("hydra died on the client", hydraDying && (fightHydra == null || mc.level.getEntity(fightHydra.getId()) == null), hydraDying);
+            server(mc, DevScene::hydraCleanup);
+        });
+        registeringHydra = previous;
+        return t0 + 480;
+    }
+
+    private static void hydraSetup(ServerPlayer player) {
+        ServerLevel level = level(player);
+        level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(stage).inflate(40, 20, 40), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+        level.setDayTime(6000);
+        player.setGameMode(GameType.SURVIVAL);
+        player.getAbilities().flying = false;
+        player.onUpdateAbilities();
+        player.setHealth(10);
+        // hurt and poisoned for real (healed every second by the scene until the last part, where it kills the player)
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SATURATION, 1200, 0, false, false));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
+        // the heart in the hotbar regenerates the player (ItemHydraHeart.inventoryTick)
+        player.getInventory().setItem(4, new ItemStack(IafItemRegistry.HYDRA_HEART.get()));
+        Entity entity = place(level, IafEntityRegistry.HYDRA.get(), stage, 0);
+        fightHydra = (com.github.alexthe666.iceandfire.entity.EntityHydra) entity;
+        fightHydra.setNoAi(false);
+        hydraStand(player, 9);
+        fightHydra.setTarget(player);
+    }
+
+    /** The player {@code distance} blocks south of the hydra, looking at it; the hydra after the player again. */
+    private static void hydraStand(ServerPlayer player, int distance) {
+        if (fightHydra == null || !fightHydra.isAlive()) {
+            return;
+        }
+        BlockPos at = fightHydra.blockPosition();
+        look(player, at.offset(0, 2, distance), at.offset(0, 1, 0));
+        fightHydra.setTarget(player);
+    }
+
+    /** Every client tick of the fight: what the client sees of the hydra and its breath. */
+    private static void hydraObserve(Minecraft mc) {
+        if (mc.player.isDeadOrDying()) {
+            hydraKilledPlayer = true;
+        }
+        if (mc.player.hurtTime > 0) {
+            playerHurt++;
+        }
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof com.github.alexthe666.iceandfire.entity.EntityHydra hydra) {
+                hydraHeadCounts.add(hydra.getHeadCount());
+                if (hydra.getSeveredHead() != -1) {
+                    hydraSevered++;
+                }
+                for (int i = 0; i < com.github.alexthe666.iceandfire.entity.EntityHydra.HEADS; i++) {
+                    if (hydra.isStriking[i]) {
+                        hydraStrikes++;
+                    }
+                }
+                if (hydra.deathTime > 0) {
+                    hydraDying = true;
+                }
+            } else if (e instanceof com.github.alexthe666.iceandfire.entity.EntityHydraBreath && seenBreaths.add(e.getId())) {
+                hydraBreaths++;
+            } else if (e instanceof com.github.alexthe666.iceandfire.entity.EntityHydraArrow && seenBreaths.add(e.getId())) {
+                hydraArrows++;
+            }
+        }
+    }
+
+    /** The client attacks a head part of the hydra (heads only: necks and heads alternate) or the hydra itself. */
+    private static void hydraAttack(Minecraft mc, boolean parts) {
+        Entity target = null;
+        double best = Double.MAX_VALUE;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            boolean fits = parts ? e instanceof com.github.alexthe666.iceandfire.entity.EntityHydraHead : e instanceof com.github.alexthe666.iceandfire.entity.EntityHydra;
+            double d = e.distanceToSqr(mc.player);
+            if (fits && e.isAlive() && d < best) {
+                best = d;
+                target = e;
+            }
+        }
+        if (target == null) {
+            check("hydra target for the player's attack", false, parts ? "no head part on the client" : "no hydra on the client");
+            return;
+        }
+        mc.gameMode.attack(mc.player, target);
+        hydraHits++;
+    }
+
+    /** Hydra arrows from the player at the hydra and from the hydra at the player. */
+    private static void hydraArrows(ServerPlayer player) {
+        ServerLevel level = level(player);
+        for (int i = 0; i < 3; i++) {
+            com.github.alexthe666.iceandfire.entity.EntityHydraArrow arrow = new com.github.alexthe666.iceandfire.entity.EntityHydraArrow(IafEntityRegistry.HYDRA_ARROW.get(), level, player);
+            arrow.shootFromRotation(player, player.getXRot(), player.getYRot() + (i - 1) * 4, 0, 2.5F, 0);
+            level.addFreshEntity(arrow);
+        }
+        com.github.alexthe666.iceandfire.entity.EntityHydraArrow back = new com.github.alexthe666.iceandfire.entity.EntityHydraArrow(IafEntityRegistry.HYDRA_ARROW.get(), level, fightHydra);
+        back.setPos(fightHydra.getX(), fightHydra.getY() + 2, fightHydra.getZ() + 2);
+        back.shoot(player.getX() - back.getX(), player.getEyeY() - back.getY(), player.getZ() - back.getZ(), 2.0F, 0);
+        level.addFreshEntity(back);
+    }
+
+    /** Killed by the player: GENERIC_KILL gets past the hydra's "never below 5 health while it has heads". */
+    private static void hydraKill(ServerPlayer player) {
+        if (fightHydra == null || !fightHydra.isAlive()) {
+            check("hydra alive before its death", false, fightHydra);
+            return;
+        }
+        ServerLevel level = level(player);
+        net.minecraft.world.damagesource.DamageSource kill = new net.minecraft.world.damagesource.DamageSource(
+            level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL), player);
+        fightHydra.hurt(kill, Float.MAX_VALUE);
+        check("hydra died on the server", fightHydra.isDeadOrDying(), fightHydra.getHealth());
+    }
+
+    private static boolean hydraKilledPlayer;
+
+    private static void hydraKillsPlayer(ServerPlayer player) {
+        ServerLevel level = level(player);
+        Entity entity = place(level, IafEntityRegistry.HYDRA.get(), player.blockPosition().offset(0, 0, -2), 0);
+        com.github.alexthe666.iceandfire.entity.EntityHydra hydra = (com.github.alexthe666.iceandfire.entity.EntityHydra) entity;
+        hydra.setNoAi(false);
+        hydra.setHeadCount(9);
+        hydra.setTarget(player);
+        // without the heart: it regenerates the player from the hotbar (ItemHydraHeart.inventoryTick)
+        player.getInventory().setItem(4, ItemStack.EMPTY);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
+        // one bite or one breath, no regeneration from a full food bar
+        player.removeAllEffects();
+        player.getFoodData().setFoodLevel(0);
+        player.setHealth(1);
+    }
+
+    private static void hydraCleanup(ServerPlayer player) {
+        ServerLevel level = level(player);
+        level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(stage).inflate(40, 20, 40), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+        player.removeAllEffects();
+        player.setHealth(player.getMaxHealth());
+        player.setGameMode(GameType.CREATIVE);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.getInventory().setItem(4, ItemStack.EMPTY);
+    }
+
     private static ServerLevel level(ServerPlayer player) {
         return player.serverLevel();
     }
@@ -357,7 +837,10 @@ public final class DevScene {
         look(player, stage.offset(distance / 3, Math.max(2, (int) (entity.getBbHeight() * 0.8F) + 1), distance), stage.offset(0, (int) (entity.getBbHeight() / 2), 0));
     }
 
-    private static void at(int t, Consumer<Minecraft> action) {
+    static void at(int t, Consumer<Minecraft> action) {
+        if (HYDRA_ONLY && t > 60 && !registeringHydra || THAUMATURGE_ONLY && !registeringThaumaturge) {
+            return;
+        }
         STEPS.add(Pair.of(t, action));
     }
 
@@ -387,6 +870,14 @@ public final class DevScene {
             }
             return;
         }
+        // Thrown out of the world (a packet the client failed to handle: "Network Protocol Error"): fail now, not at the watchdog
+        if (tick > 0 && mc.player == null && mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen) {
+            tick = -1_000_000;
+            check("client still in the world", false, "disconnected");
+            IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+            mc.stop();
+            return;
+        }
         if (mc.player == null || mc.getSingleplayerServer() == null) {
             return;
         }
@@ -413,7 +904,7 @@ public final class DevScene {
         }
     }
 
-    private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
+    static void server(Minecraft mc, Consumer<ServerPlayer> action) {
         MinecraftServer server = mc.getSingleplayerServer();
         server.execute(() -> {
             try {
@@ -425,16 +916,40 @@ public final class DevScene {
         });
     }
 
-    private static void check(String name, boolean ok, Object detail) {
+    static void check(String name, boolean ok, Object detail) {
         if (!ok) {
             failures++;
         }
         IceAndFire.LOGGER.info("[scene] CHECK {} {} ({})", ok ? "OK  " : "FAIL", name, detail);
     }
 
-    private static void shot(Minecraft mc, String name) {
+    static void shot(Minecraft mc, String name) {
         mc.getToasts().clear();
         Screenshot.grab(mc.gameDirectory, "scene_" + name + ".png", mc.getMainRenderTarget(), message -> IceAndFire.LOGGER.info("[scene] screenshot {}", name));
+    }
+
+    /** Opens the staff screen before the hive is there, as a slow server does; 6 rooms make two pages. */
+    private static void myrmexStaff(Minecraft mc) {
+        IceAndFire.PROXY.setReferencedHive(null);
+        mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiMyrmexStaff(new ItemStack(com.github.alexthe666.iceandfire.item.IafItemRegistry.MYRMEX_JUNGLE_STAFF.get())));
+        var hive = new com.github.alexthe666.iceandfire.entity.util.MyrmexHive();
+        for (int i = 0; i < 6; i++) {
+            hive.addRoom(new BlockPos(i * 10, 40, i), i < 3 ? com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive.RoomType.FOOD : com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive.RoomType.NURSERY);
+        }
+        IceAndFire.PROXY.setReferencedHive(hive);
+    }
+
+    private static void myrmexButtons(Minecraft mc, String name, int buttons) {
+        shot(mc, name);
+        var screen = mc.screen;
+        try {
+            var field = net.minecraft.client.gui.screens.Screen.class.getDeclaredField("renderables");
+            field.setAccessible(true);
+            var drawn = (List<?>) field.get(screen);
+            check(name + ": every button is drawn", screen.children().size() == buttons && drawn.containsAll(screen.children()), screen.children().size() + " buttons, " + drawn.size() + " drawn");
+        } catch (ReflectiveOperationException e) {
+            check(name + ": every button is drawn", false, e);
+        }
     }
 
     private static void selectTab(Minecraft mc, CreativeModeTab tab) {
