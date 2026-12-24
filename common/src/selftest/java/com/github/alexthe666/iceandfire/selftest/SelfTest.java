@@ -53,6 +53,31 @@ public class SelfTest {
     private static int fail;
     private static final List<Entity> SPAWNED = new ArrayList<>();
 
+    /** Dispensers shoot the mod's arrows and eggs (26.4: a component of the item instead of a registered behaviour) */
+    private static void dispensers(ServerLevel level, BlockPos pos) {
+        var facing = net.minecraft.world.level.block.DispenserBlock.FACING;
+        List<String> wrong = new java.util.ArrayList<>();
+        int items = 0;
+        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            if (!(item instanceof net.minecraft.world.item.ProjectileItem)
+                || !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(IceAndFire.MODID)) {
+                continue;
+            }
+            items++;
+            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState().setValue(facing, net.minecraft.core.Direction.EAST));
+            var dispenser = (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(pos);
+            dispenser.setItem(0, new ItemStack(item, 1));
+            level.getBlockState(pos).tick(level, pos, level.getRandom());
+            var shot = level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(pos).inflate(2));
+            if (shot.size() != 1 || !(shot.get(0) instanceof net.minecraft.world.entity.projectile.Projectile) || shot.get(0).getDeltaMovement().x < 0.5 || !dispenser.getItem(0).isEmpty()) {
+                wrong.add(item + ": " + shot);
+            }
+            shot.forEach(net.minecraft.world.entity.Entity::discard);
+        }
+        level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        check("dispensers shoot the arrows and eggs", items == 9 && wrong.isEmpty(), items + " items, wrong: " + wrong);
+    }
+
     static void check(String name, boolean result, Object detail) {
         if (result) {
             ok++;
@@ -257,6 +282,7 @@ public class SelfTest {
      * each hurts the pig next to it. With -Pwith_compat (CI bug hunt) Lithium and PuzzlesLib are loaded.
      */
     private static void groundBlast(ServerLevel level) {
+        dispensers(level, new BlockPos(8, level.getMaxY() - 5, -160 + 8));
         groundBlast(level, new BlockPos(0, level.getMaxY() - 40, -160), net.minecraft.world.level.Explosion.BlockInteraction.DESTROY);
         groundBlast(level, new BlockPos(16, level.getMaxY() - 40, -160), net.minecraft.world.level.Explosion.BlockInteraction.KEEP);
         // released after the audit checks of the next tick (they need the entities of these chunks)
