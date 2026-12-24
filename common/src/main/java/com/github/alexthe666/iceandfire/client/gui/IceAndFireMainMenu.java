@@ -14,12 +14,9 @@ import net.minecraft.util.Mth;
 import org.apache.commons.io.IOUtils;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.net.URI;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -53,50 +50,48 @@ public class IceAndFireMainMenu extends TitleScreen {
             drawingTextures[i] = Identifier.fromNamespaceAndPath(IceAndFire.MODID, "textures/gui/main_menu/drawing_" + (i + 1) + ".png");
         }
         resetDrawnImages();
-        final String branch = "1.17";
-        try (final BufferedReader reader = getURLContents("https://raw.githubusercontent.com/Alex-the-666/Ice_and_Fire/"
-            + branch + "/src/main/resources/assets/iceandfire/splashes.txt", "assets/iceandfire/splashes.txt")) {
-            List<String> list = IOUtils.readLines(reader);
-
-            if (!list.isEmpty()) {
-                do {
-                    this.splashText = list.get(ThreadLocalRandom.current().nextInt(list.size()));
-                } while (this.splashText.hashCode() == 125780783);
-            }
-        } catch (IOException e) {
-            IceAndFire.LOGGER.error("Exception trying to collect splash screen lines: ", e);
+        List<String> list = splashes();
+        if (!list.isEmpty()) {
+            do {
+                this.splashText = list.get(ThreadLocalRandom.current().nextInt(list.size()));
+            } while (this.splashText.hashCode() == 125780783);
         }
     }
 
-    public static BufferedReader getURLContents(String urlString, String backupFileLoc) {
-        BufferedReader reader = null;
-        boolean useBackup = false;
-        URL url;
-        try {
-            url = new URL(urlString);
-        } catch (MalformedURLException e) {
-            url = null;
-            useBackup = true;
-        }
-        if (url != null) {
-            URLConnection connection = null;
-            try {
-                connection = url.openConnection();
-                connection.setConnectTimeout(200);
-                InputStream is = connection.getInputStream();
-                reader = new BufferedReader(new InputStreamReader(is));
+    private static final String SPLASHES_URL = "https://raw.githubusercontent.com/Alex-the-666/Ice_and_Fire/1.17/src/main/resources/assets/iceandfire/splashes.txt";
+    private static volatile List<String> splashes;
+
+    /**
+     * The splash lines of the mod's file; the online list replaces them for the next menu when it has arrived. The original
+     * downloaded it on the render thread for every title screen, without a read timeout: a slow network froze the game.
+     */
+    private static List<String> splashes() {
+        if (splashes == null) {
+            splashes = List.of();
+            try (InputStream file = IceAndFireMainMenu.class.getClassLoader().getResourceAsStream("assets/iceandfire/splashes.txt")) {
+                if (file != null) {
+                    splashes = IOUtils.readLines(file, StandardCharsets.UTF_8);
+                }
             } catch (IOException e) {
-                IceAndFire.LOGGER.warn("Ice and Fire couldn't download splash texts for main menu");
-                useBackup = true;
+                IceAndFire.LOGGER.error("Exception trying to collect splash screen lines: ", e);
             }
+            Util.nonCriticalIoPool().execute(() -> {
+                try {
+                    URLConnection connection = URI.create(SPLASHES_URL).toURL().openConnection();
+                    connection.setConnectTimeout(2000);
+                    connection.setReadTimeout(5000);
+                    try (InputStream online = connection.getInputStream()) {
+                        List<String> lines = IOUtils.readLines(online, StandardCharsets.UTF_8);
+                        if (!lines.isEmpty()) {
+                            splashes = lines;
+                        }
+                    }
+                } catch (IOException e) {
+                    IceAndFire.LOGGER.warn("Ice and Fire couldn't download splash texts for main menu");
+                }
+            });
         }
-        if (useBackup) {
-            InputStream is = IceAndFireMainMenu.class.getClassLoader().getResourceAsStream(backupFileLoc);
-            if (is != null) {
-                reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-            }
-        }
-        return reader;
+        return splashes;
     }
 
 

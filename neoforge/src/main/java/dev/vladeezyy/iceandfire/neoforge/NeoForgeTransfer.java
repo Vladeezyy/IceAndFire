@@ -9,6 +9,7 @@ import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,8 +20,8 @@ import java.util.WeakHashMap;
  * transactions are journaled per slot and applied to the common handler on the root commit.
  */
 public final class NeoForgeTransfer {
-    /** One adapter per common handler (hoppers ask every few ticks) */
-    private static final Map<ItemHandler, Items> ADAPTERS = new WeakHashMap<>();
+    /** One adapter per common handler (hoppers ask every few ticks); held weakly, as it holds the handler (its block entity and level) */
+    private static final Map<ItemHandler, WeakReference<Items>> ADAPTERS = new WeakHashMap<>();
 
     private NeoForgeTransfer() {}
 
@@ -29,10 +30,11 @@ public final class NeoForgeTransfer {
         if (handler == null) {
             return null;
         }
-        Items adapter = ADAPTERS.get(handler);
+        WeakReference<Items> known = ADAPTERS.get(handler);
+        Items adapter = known == null ? null : known.get();
         if (adapter == null || adapter.size() != handler.getSlots()) {
             adapter = new Items(handler);
-            ADAPTERS.put(handler, adapter);
+            ADAPTERS.put(handler, new WeakReference<>(adapter));
         }
         return adapter;
     }
