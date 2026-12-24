@@ -32,6 +32,7 @@ final class NetTestFlight {
     private static final int DOWN_START = 105;
     private static final int DOWN_END = 135;
     private static final int OFF = 145;
+    private static final int ROOF_BLOCKS = 21 * 21 * 2;
 
     private static ServerPlayer player;
     private static int ticks = -1;
@@ -47,6 +48,8 @@ final class NetTestFlight {
     private static float forwardYaw;
     private static double downStart;
     private static int flyingTicks;
+    /** The bottom of the dirt and leaves over a dragon that starts from the ground */
+    private static int roof;
 
     private NetTestFlight() {
     }
@@ -115,6 +118,23 @@ final class NetTestFlight {
         reach();
     }
 
+    /** Two layers, dirt and leaves, two blocks above the dragon (a tree or a ledge over its place); counts them when not placing */
+    private static int roof(ServerLevel level, boolean place) {
+        if (place) {
+            roof = (int) Math.ceil(dragon.getBoundingBox().maxY) + 2;
+        }
+        int left = 0;
+        for (BlockPos at : BlockPos.betweenClosed(pad.getX() - 10, roof, pad.getZ() - 10, pad.getX() + 10, roof + 1, pad.getZ() + 10)) {
+            if (place) {
+                level.setBlock(at, (at.getY() == roof ? Blocks.OAK_LEAVES : Blocks.DIRT).defaultBlockState(), 2);
+            } else if (!level.getBlockState(at).isAir()) {
+                left++;
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+        return left;
+    }
+
     /** In front of the dragon's flank, in reach of a click */
     private static void reach() {
         double side = dragon.getBbWidth() / 2 + 1.5;
@@ -151,6 +171,9 @@ final class NetTestFlight {
             if (player.getVehicle() == dragon) {
                 ridden = 0;
                 mountPos = dragon.position();
+                if (run % 2 == 0) {
+                    roof(level, true);
+                }
                 IceAndFire.LOGGER.info("[nettest] {}: mounted by a click after {} ticks, flying {} hovering {}", runName(), runTicks, dragon.isFlying(), dragon.isHovering());
             } else if (runTicks == 160) {
                 check("a right click mounts it", false, "player at " + player.position() + ", dragon at " + dragon.position() + " command " + dragon.getCommand());
@@ -170,6 +193,10 @@ final class NetTestFlight {
         }
         if (ridden == UP_END) {
             check("space brings it up", dragon.getY() - mountPos.y > 3, String.format("%.1f blocks in %d ticks", dragon.getY() - mountPos.y, UP_END));
+            if (run % 2 == 0) {
+                int left = roof(level, false);
+                check("breaks the leaves and dirt over it while ridden", left < ROOF_BLOCKS - 40, left + " of " + ROOF_BLOCKS + " blocks left");
+            }
             forwardStart = dragon.position();
             forwardYaw = dragon.getYRot();
         }
