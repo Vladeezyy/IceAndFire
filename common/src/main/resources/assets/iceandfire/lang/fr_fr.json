@@ -325,6 +325,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "Fournit de la Force lorsque vous êtes trempé, augmente son intensité avec l'armure complète",
   "item.iceandfire.chain": "Chaîne en Fer",
   "item.iceandfire.chain.desc_0": "Similaire à la laisse, peut être liée à des murs",
+  "item.iceandfire.chain.desc_0_ground": "Similaire à la laisse, peut être liée à des murs ou au sol",
   "item.iceandfire.chain.desc_1": "Ne peut pas être brisée, peut être utilisée sur la plupart des mobs",
   "item.iceandfire.chain_sticky": "Chaîne en Fer Collante",
   "item.iceandfire.chain_sticky.desc_2": "Utilisé pour connecter deux mobs en les enchaînants",

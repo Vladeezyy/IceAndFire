@@ -318,6 +318,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "Zapewnia siłę w mokrym środowisku, zwiększając poziom przy pełnym zestawie",
   "item.iceandfire.chain": "Łańcuchowa Smycz",
   "item.iceandfire.chain.desc_0": "Podobnie jak smycz, może być przywiązany do murków",
+  "item.iceandfire.chain.desc_0_ground": "Podobnie jak smycz, może być przywiązany do murków lub do ziemi",
   "item.iceandfire.chain.desc_1": "Nie może być znisczona, może być użyta n większości mobów",
   "item.iceandfire.chain_sticky": "Lepka Łańcuchowa Smycz",
   "item.iceandfire.chain_sticky.desc_2": "Łączy dwa moby upięte łańcuchem",

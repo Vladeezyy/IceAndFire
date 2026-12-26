@@ -20,6 +20,18 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
 
 Please report bugs of this port here, not to the original author.
 
+## Realistic chains (optional)
+
+Off by default; config, "Realistic Chains". When on:
+
+- A dragon chained to a wall or to the ground cannot fly, and does not break blocks (it broke the wall it was tied to). It still
+  walks as far as the chain lets it, bites and breathes.
+- A mob on a chain can be chained to the ground, not only to walls: click the top of a full block with an empty hand or with a
+  chain in it.
+- Chains hang and lie on the ground instead of being a straight line, and start from the nearest place of a dragon's body.
+
+On a server the first two go by the server's config, the look by each player's own. Idea: Pengu.
+
 ## Fixed bugs of the original
 
 - Log flooded with "UUID of added entity already exists: Dragon Part" ([#5089](https://github.com/AlexModGuy/Ice_and_Fire/issues/5089), [#5360](https://github.com/AlexModGuy/Ice_and_Fire/issues/5360)); dragon parts of old worlds
