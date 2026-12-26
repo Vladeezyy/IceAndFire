@@ -325,6 +325,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "Concede Força quando você estiver molhado, níveis maiores com o conjunto completo.",
   "item.iceandfire.chain": "Corrente de Ferro",
   "item.iceandfire.chain.desc_0": "Semelhante ao Laço, pode ser amarrado em muros.",
+  "item.iceandfire.chain.desc_0_ground": "Semelhante ao Laço, pode ser amarrado em muros ou no chão.",
   "item.iceandfire.chain.desc_1": "Não pode ser quebrada, pode ser usada na maioria das criaturas.",
   "item.iceandfire.chain_sticky": "Corrente de Ferro Grudenta",
   "item.iceandfire.chain_sticky.desc_2": "Usada para conectar duas criaturas acorrentadas.",

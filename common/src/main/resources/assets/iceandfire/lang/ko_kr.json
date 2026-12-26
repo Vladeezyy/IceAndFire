@@ -318,6 +318,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "풀셋을 입고 물에 들어가면 힘 버프가 생긴다.",
   "item.iceandfire.chain": "철 사슬",
   "item.iceandfire.chain.desc_0": "끈과 비슷하게 담에 묶을 수 있다.",
+  "item.iceandfire.chain.desc_0_ground": "끈과 비슷하게 담이나 땅에 묶을 수 있다.",
   "item.iceandfire.chain.desc_1": "부서질 수 없으며 대부분의 몹에게 사용할 수 있다.",
   "item.iceandfire.chain_sticky": "끈적끈적한 철 사슬",
   "item.iceandfire.chain_sticky.desc_2": "사슬에 묶인 두 몹을 연결하는데 사용된다.",
