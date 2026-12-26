@@ -981,7 +981,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public void setHovering(boolean hovering) {
-        this.entityData.set(HOVERING, hovering);
+        this.entityData.set(HOVERING, hovering && !this.isHeldDown());
     }
 
     @Override
@@ -990,7 +990,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public void setFlying(boolean flying) {
-        this.entityData.set(FLYING, flying);
+        this.entityData.set(FLYING, flying && !this.isHeldDown());
     }
 
     public boolean useFlyingPathFinder() {
@@ -2569,6 +2569,15 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     public boolean isChained() {
         // Was isEmpty() through getCapability: every unchained dragon counted as chained and got mod data
         return EntityDataProvider.getExisting(this).map(data -> !data.chainData.getChainedTo().isEmpty()).orElse(false);
+    }
+
+    /**
+     * Tied to a wall or to the ground: every way to take off goes through setHovering and setFlying, which ask this first.
+     * In water and lava it may still rise, or it could not get out.
+     */
+    public boolean isHeldDown() {
+        return IafConfig.realisticChains && !this.isInWater() && !this.isInLava()
+            && EntityDataProvider.getExisting(this).map(data -> data.chainData.isTied()).orElse(false);
     }
 
     @Override

@@ -318,6 +318,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "遇水则加持力量效果，每增加一件都可提升效果等级",
   "item.iceandfire.chain": "铁链",
   "item.iceandfire.chain.desc_0": "与栓绳相似，可以绑到墙类方块上",
+  "item.iceandfire.chain.desc_0_ground": "与栓绳相似，可以绑到墙类方块或地面上",
   "item.iceandfire.chain.desc_1": "不会断裂，可以拴到多数生物身上",
   "item.iceandfire.chain_sticky": "黏性铁链",
   "item.iceandfire.chain_sticky.desc_2": "用于同时连接两个被拴住的生物",
