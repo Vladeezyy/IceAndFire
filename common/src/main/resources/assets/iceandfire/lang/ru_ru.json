@@ -325,6 +325,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "Обеспечивает силу в воде. При полном наборе брони силы больше.",
   "item.iceandfire.chain": "Железная цепь",
   "item.iceandfire.chain.desc_0": "Как поводок. Может быть привязан к ограде.",
+  "item.iceandfire.chain.desc_0_ground": "Как поводок. Может быть привязан к ограде или к земле.",
   "item.iceandfire.chain.desc_1": "Не ломается и подходит для большинства мобов",
   "item.iceandfire.chain_sticky": "Липкая железная цепь",
   "item.iceandfire.chain_sticky.desc_2": "Для соединения двух скованных мобов.",

@@ -30,6 +30,7 @@ public class ServerConfig {
     public final ConfigSpec.BooleanValue canDragonsDespawn;
     public final ConfigSpec.BooleanValue doDragonsSleep;
     public final ConfigSpec.BooleanValue dragonDigWhenStuck;
+    public final ConfigSpec.BooleanValue realisticChains;
     public final ConfigSpec.IntValue dragonBreakBlockCooldown;
     public final ConfigSpec.BooleanValue dragonDropSkull;
     public final ConfigSpec.BooleanValue dragonDropHeart;
@@ -200,6 +201,7 @@ public class ServerConfig {
         this.canDragonsDespawn = buildBoolean(builder, "Dragons Despawn", "all", true, "True if dragons can despawn. Note that if this is false there may be SERIOUS lag issues.");
         this.doDragonsSleep = buildBoolean(builder, "Tamed Dragons Sleep", "all", true, "True if tamed dragons go to sleep at night.");
         this.dragonDigWhenStuck = buildBoolean(builder, "Dragons Dig When Stuck", "all", true, "True if dragons can break blocks if they get stuck. Turn this off if your dragons randomly explode.");
+        this.realisticChains = buildBoolean(builder, "Realistic Chains", "all", false, "True: a dragon chained to a wall or to the ground cannot fly nor break blocks, a mob on a chain can be chained to the ground (click the top of a full block), and chains hang instead of being drawn as a straight line. On a server the first two go by the server's config, the look by each player's own.");
         this.dragonDropSkull = buildBoolean(builder, "Dragons Drop Skull", "all", true, "True if dragons can drop their skull on death.");
         this.dragonDropHeart = buildBoolean(builder, "Dragons Drop Heart", "all", true, "True if dragons can drop their heart on death.");
         this.dragonDropBlood = buildBoolean(builder, "Dragons Drop Blood", "all", true, "True if dragons can drop their blood on death.");

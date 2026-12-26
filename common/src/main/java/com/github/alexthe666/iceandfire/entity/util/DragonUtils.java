@@ -395,6 +395,10 @@ public class DragonUtils {
         if (dragon.isTame() && !IafConfig.tamedDragonGriefing) {
             return false;
         }
+        // it would break the wall it is tied to
+        if (dragon.isHeldDown()) {
+            return false;
+        }
 
         return IafConfig.dragonGriefing < 2;
 

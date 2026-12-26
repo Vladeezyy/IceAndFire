@@ -325,6 +325,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "Gibt Stärke wenn man nass ist. Stufe steigt mit komplettem Rüstungsset.",
   "item.iceandfire.chain": "Kette",
   "item.iceandfire.chain.desc_0": "Wie eine Leine. Kann an Mauern festgebunden werden",
+  "item.iceandfire.chain.desc_0_ground": "Wie eine Leine. Kann an Mauern oder am Boden festgebunden werden",
   "item.iceandfire.chain.desc_1": "Kann nicht abreißen. Funktioniert mit den meisten Kreaturen.",
   "item.iceandfire.chain_sticky": "Klebrige Kette",
   "item.iceandfire.chain_sticky.desc_2": "Kann 2 Kreaturen aneinander ketten.",
