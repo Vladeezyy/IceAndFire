@@ -54,13 +54,15 @@ public final class DevScene {
     /** SCENE_ONLY=hydra: only the setup, the stage and the hydra fight */
     private static final boolean HYDRA_ONLY = "hydra".equals(System.getenv("SCENE_ONLY"));
     private static boolean registeringHydra;
+    /** SCENE_ONLY=chains: only the setup, the stage and ChainScene */
+    private static final boolean CHAINS_ONLY = "chains".equals(System.getenv("SCENE_ONLY"));
     private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
     /** The close-ups start at tick 800, one creature every 30 ticks; END leaves room for 40 of them. */
     private static final int END = 800 + 40 * 30;
     private static boolean opened;
     private static int tick;
     private static int failures;
-    private static BlockPos stage;
+    static BlockPos stage;
 
     private static final List<java.util.function.Supplier<ItemStack>> HELMETS = List.of(
         () -> ItemStack.EMPTY,
@@ -112,6 +114,14 @@ public final class DevScene {
                 IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
                 mc.stop();
             });
+        }
+        if (CHAINS_ONLY) {
+            registeringHydra = true;
+            at(ChainScene.steps(120), mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+            registeringHydra = false;
         }
         // SCENE_ONLY=hydra: the hydra fight alone, right after the stage
         if (HYDRA_ONLY) {
@@ -819,8 +829,8 @@ public final class DevScene {
         look(player, stage.offset(distance / 3, Math.max(2, (int) (entity.getBbHeight() * 0.8F) + 1), distance), stage.offset(0, (int) (entity.getBbHeight() / 2), 0));
     }
 
-    private static void at(int t, Consumer<Minecraft> action) {
-        if (HYDRA_ONLY && t > 60 && !registeringHydra) {
+    static void at(int t, Consumer<Minecraft> action) {
+        if ((HYDRA_ONLY || CHAINS_ONLY) && t > 60 && !registeringHydra) {
             return;
         }
         STEPS.add(Pair.of(t, action));
@@ -886,7 +896,7 @@ public final class DevScene {
         }
     }
 
-    private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
+    static void server(Minecraft mc, Consumer<ServerPlayer> action) {
         MinecraftServer server = mc.getSingleplayerServer();
         server.execute(() -> {
             try {
@@ -898,14 +908,14 @@ public final class DevScene {
         });
     }
 
-    private static void check(String name, boolean ok, Object detail) {
+    static void check(String name, boolean ok, Object detail) {
         if (!ok) {
             failures++;
         }
         IceAndFire.LOGGER.info("[scene] CHECK {} {} ({})", ok ? "OK  " : "FAIL", name, detail);
     }
 
-    private static void shot(Minecraft mc, String name) {
+    static void shot(Minecraft mc, String name) {
         mc.getToastManager().clear();
         Screenshot.grab(mc.gameDirectory, "scene_" + name + ".png", mc.getMainRenderTarget(), 1, message -> IceAndFire.LOGGER.info("[scene] screenshot {}", name));
     }
@@ -957,7 +967,7 @@ public final class DevScene {
     }
 
     /** Puts the player at {@code eye} looking at {@code target}. */
-    private static void look(ServerPlayer player, BlockPos eye, BlockPos target) {
+    static void look(ServerPlayer player, BlockPos eye, BlockPos target) {
         double dx = target.getX() - eye.getX();
         double dy = target.getY() - eye.getY();
         double dz = target.getZ() - eye.getZ();
@@ -997,7 +1007,7 @@ public final class DevScene {
         look(player, stage.offset(0, 14, 50), stage.offset(0, 4, 0));
     }
 
-    private static Entity place(ServerLevel level, EntityType<?> type, BlockPos pos, float yaw) {
+    static Entity place(ServerLevel level, EntityType<?> type, BlockPos pos, float yaw) {
         Entity entity = type.create(level, EntitySpawnReason.COMMAND);
         entity.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
         if (entity instanceof Mob mob) {

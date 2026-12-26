@@ -536,6 +536,13 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onPlayerRightClick(PlayerInteractEvent.RightClickBlock event) {
+        // A chained mob anchored to the ground: on both sides, or the client would use the other hand too
+        if (event.getEntity() != null && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+            && ItemChain.attachToGround(event.getEntity(), event.getLevel(), event.getPos(), event.getFace(), event.getItemStack())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
         // Once a click: the event fires for both hands and on the client, and every call walked big entity boxes
         if (event.getEntity() == null || event.getLevel().isClientSide() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return;
