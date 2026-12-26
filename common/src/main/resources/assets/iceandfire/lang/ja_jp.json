@@ -321,6 +321,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "攻撃力が上がる(他部位も装備すると更に上昇)",
   "item.iceandfire.chain": "鎖",
   "item.iceandfire.chain.desc_0": "リードに似ており、柵ブロックに括り付けられる",
+  "item.iceandfire.chain.desc_0_ground": "リードに似ており、柵ブロックや地面に括り付けられる",
   "item.iceandfire.chain.desc_1": "壊れない上、動物以外にも使用可能",
   "item.iceandfire.chain_sticky": "粘着鎖",
   "item.iceandfire.chain_sticky.desc_2": "鎖を付けてモブを繋ぎ合わせることができる",

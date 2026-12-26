@@ -54,6 +54,8 @@ public final class DevScene {
     /** SCENE_ONLY=hydra: only the setup, the stage and the hydra fight */
     private static final boolean HYDRA_ONLY = "hydra".equals(System.getenv("SCENE_ONLY"));
     private static boolean registeringHydra;
+    /** SCENE_ONLY=chains: only the setup, the stage and ChainScene */
+    private static final boolean CHAINS_ONLY = "chains".equals(System.getenv("SCENE_ONLY"));
     /** SCENE_ONLY=thaumaturge (NeoForge, -Pwith_thaumaturge): only the setup and the Thaumaturge tooltips (ThaumaturgeScene) */
     private static final boolean THAUMATURGE_ONLY = "thaumaturge".equals(System.getenv("SCENE_ONLY"));
     private static boolean registeringThaumaturge;
@@ -63,7 +65,7 @@ public final class DevScene {
     private static boolean opened;
     private static int tick;
     private static int failures;
-    private static BlockPos stage;
+    static BlockPos stage;
 
     private static final List<java.util.function.Supplier<ItemStack>> HELMETS = List.of(
         () -> ItemStack.EMPTY,
@@ -124,6 +126,14 @@ public final class DevScene {
                 IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
                 mc.stop();
             });
+        }
+        if (CHAINS_ONLY) {
+            registeringHydra = true;
+            at(ChainScene.steps(120), mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+            registeringHydra = false;
         }
         // SCENE_ONLY=hydra: the hydra fight alone, right after the stage
         if (HYDRA_ONLY) {
@@ -832,7 +842,7 @@ public final class DevScene {
     }
 
     static void at(int t, Consumer<Minecraft> action) {
-        if (HYDRA_ONLY && t > 60 && !registeringHydra || THAUMATURGE_ONLY && !registeringThaumaturge) {
+        if ((HYDRA_ONLY || CHAINS_ONLY) && t > 60 && !registeringHydra || THAUMATURGE_ONLY && !registeringThaumaturge) {
             return;
         }
         STEPS.add(Pair.of(t, action));
@@ -969,7 +979,7 @@ public final class DevScene {
     }
 
     /** Puts the player at {@code eye} looking at {@code target}. */
-    private static void look(ServerPlayer player, BlockPos eye, BlockPos target) {
+    static void look(ServerPlayer player, BlockPos eye, BlockPos target) {
         double dx = target.getX() - eye.getX();
         double dy = target.getY() - eye.getY();
         double dz = target.getZ() - eye.getZ();
@@ -1009,7 +1019,7 @@ public final class DevScene {
         look(player, stage.offset(0, 14, 50), stage.offset(0, 4, 0));
     }
 
-    private static Entity place(ServerLevel level, EntityType<?> type, BlockPos pos, float yaw) {
+    static Entity place(ServerLevel level, EntityType<?> type, BlockPos pos, float yaw) {
         Entity entity = type.create(level, EntitySpawnReason.COMMAND);
         entity.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
         if (entity instanceof Mob mob) {

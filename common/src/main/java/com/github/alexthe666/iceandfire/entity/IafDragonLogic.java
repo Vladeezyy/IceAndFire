@@ -154,6 +154,14 @@ public class IafDragonLogic {
         if (dragon.getControllingPassenger() == null && !dragon.useFlyingPathFinder() && !dragon.isHovering() && dragon.navigatorType != 0) {
             dragon.switchNavigator(0);
         }
+        // Tied down in the air
+        if ((dragon.isFlying() || dragon.isHovering()) && dragon.isHeldDown()) {
+            dragon.setFlying(false);
+            dragon.setHovering(false);
+            dragon.setTackling(false);
+            dragon.flyTicks = 0;
+            dragon.hoverTicks = 0;
+        }
         // Dragon landing
         if (dragon.getControllingPassenger() == null && !dragon.isOverAir() && dragon.doesWantToLand() && (dragon.isFlying() || dragon.isHovering()) && !dragon.isInWater()) {
             dragon.setFlying(false);

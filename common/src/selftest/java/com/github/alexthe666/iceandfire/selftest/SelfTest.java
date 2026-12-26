@@ -106,7 +106,12 @@ public class SelfTest {
                 tick--;
                 return;
             }
+            if (ChainTest.hold(tick, level)) {
+                tick--;
+                return;
+            }
             CaveCheck.onTick(tick, level);
+            ChainTest.onTick(tick, level);
             switch (tick) {
                 case 20 -> {
                     registries(server);
@@ -966,6 +971,7 @@ public class SelfTest {
         boolean bystanderData = EntityDataProvider.getExisting(bystander).isPresent();
         check("chains not on players or others' pets", !onPlayer && !onForeignPet && onOwnPet && !bystanderData,
             "player " + onPlayer + ", other's pet " + onForeignPet + ", own pet " + onOwnPet + ", wall click made data " + bystanderData);
+        ChainTest.clicks(level, player, base, y, made);
 
         // gorgon head and cockatrice scepter leave other players' pets alone (no damage, so no PvP or claim rule saw them)
         player.setPos(base.getX() + 0.5, y, base.getZ() + 0.5);

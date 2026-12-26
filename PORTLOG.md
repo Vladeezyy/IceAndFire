@@ -416,3 +416,16 @@ Not checked / open:
   (fabric/neoforge) 10573247/10573249, 10573251/10573254, 10573256/10573257, 10573258/10573260, 10573261/10573262. CI green on every
   branch (self-test NeoForge/Fabric: 83/82, 88/87, 89/87, 88/87, 89/88, 26.4 90/89). 26.4 the same day, files
   10573312/10573313, after Rampart v1.1.0+26.4 (10573306/10573307).
+
+## Unreleased (2026-12-26): chains
+
+- Option `realisticChains`, off by default: without it flight, griefing, the click and the look are as before; the fixed look-up
+  of the knots (below) is always on.
+- `EntityDragonBase.isHeldDown()`: tied to an `EntityChainTie` and the option on. Asked by `setFlying`/`setHovering` (every
+  take-off goes through them), by `IafDragonLogic` (tied in the air) and by `DragonUtils.canGrief`. Not in water or lava.
+- `EntityChainTie` anchor mode (synced flag, saved as `Anchor`): stands in the free block above a full top face. The click is
+  `ItemChain.attachToGround`, called from the RightClickBlock event on both sides and canceled, or the client uses the off hand too.
+- `ChainData`: a knot not loaded yet is looked up again every 10 ticks (server: for a minute) instead of once. Before, a chain to a
+  knot in another chunk could be lost with a restart, and was not drawn after the knot left the client's view and came back.
+- `RenderChain.renderHanging`: a parabola of up to 10 segments (3 beyond 32 blocks), clamped to the ground line.
+- Tests: `ChainTest` (self-test), `SCENE_ONLY=chains tools/scenetest.sh` (pictures, the click, FPS and tick time).
