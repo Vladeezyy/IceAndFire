@@ -142,6 +142,7 @@ public class SelfTest {
                 case 1205 -> hiveAfterFlood(level);
                 case 1210 -> crystalTicketAdd(level);
                 case 1220 -> sprint(server);
+                case 2400 -> hiveReturned(level);
                 case 4700 -> crystalTicketExpired(level);
                 case 4710 -> finish(server);
                 default -> {
@@ -1453,15 +1454,17 @@ public class SelfTest {
         check("myrmex queen in her hive", queen != null && queen.getHive() == hive && queen.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hive.getCenter())) < 20 * 20, queenState(level));
     }
 
-    /** A water entrance: a shaft from the queen up, water to the sea level, open sky above. */
+    /** A water entrance: a shaft from the queen up, wider than she is, water to the sea level, open sky above. */
     private static void hiveFlood(ServerLevel level) {
         if (queen == null) {
             return;
         }
         BlockPos base = queen.blockPosition();
+        // the water must reach her: a block to the side the shaft's wall holds her down and the check passes by luck
+        queen.snapTo(base.getX() + 0.5D, queen.getY(), base.getZ() + 0.5D, 0, 0);
         for (int y = base.getY() + 1; y < level.getMaxY(); y++) {
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
                     BlockPos pos = new BlockPos(base.getX() + x, y, base.getZ() + z);
                     boolean water = y >= base.getY() + 5 && y < level.getSeaLevel();
                     level.setBlock(pos, water ? net.minecraft.world.level.block.Blocks.WATER.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
@@ -1474,6 +1477,16 @@ public class SelfTest {
     private static void hiveAfterFlood(ServerLevel level) {
         check("myrmex queen stays in her hive under a water entrance (#5197)", queen != null && queen.isAlive() && queen.getHive() == hive
             && queen.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hive.getCenter())) < 20 * 20 && hivesNear(level) == hivesBefore, queenState(level));
+        if (queen != null) {
+            BlockPos center = hive.getCenter();
+            queen.snapTo(center.getX() + 6.5D, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX() + 6, center.getZ()) + 1, center.getZ() + 0.5D, 0, 0);
+            IceAndFire.LOGGER.info("[selftest] queen put on the surface: {}", queenState(level));
+        }
+    }
+
+    /** She came home, although the way to the entrance is often too narrow for her. */
+    private static void hiveReturned(ServerLevel level) {
+        check("myrmex queen left outside returns to her hive", queen != null && queen.isAlive() && queen.isInHive() && hivesNear(level) == hivesBefore, queenState(level));
         hiveArea(level, false);
     }
 
