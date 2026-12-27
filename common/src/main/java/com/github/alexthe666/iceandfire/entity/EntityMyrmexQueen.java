@@ -60,7 +60,11 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
     private static final ResourceLocation TEXTURE_DESERT = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_desert_queen.png");
     private static final ResourceLocation TEXTURE_JUNGLE = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_jungle_queen.png");
     private static final EntityDataAccessor<Boolean> HASMADEHOME = SynchedEntityData.defineId(EntityMyrmexQueen.class, EntityDataSerializers.BOOLEAN);
+    /** Seconds outside of her hive without a fight before she is put back into it, and how far from it that still holds */
+    private static final int SECONDS_OUTSIDE = 30;
+    private static final double HOME_DISTANCE = 64;
     private int eggTicks = 0;
+    private int secondsOutside = 0;
 
     public EntityMyrmexQueen(EntityType<EntityMyrmexQueen> t, Level worldIn) {
         super(t, worldIn);
@@ -228,10 +232,17 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new FloatGoal(this) {
+            // In her hive she walks out of the water while she has the breath for it (MyrmexQueenAILeaveWater)
+            @Override
+            public boolean canUse() {
+                return super.canUse() && (getHive() == null || getAirSupply() < getMaxAirSupply() / 3 || !isInHive());
+            }
+        });
         this.goalSelector.addGoal(0, new MyrmexAITradePlayer(this));
         this.goalSelector.addGoal(0, new MyrmexAILookAtTradePlayer(this));
         this.goalSelector.addGoal(1, new MyrmexAIAttackMelee(this, 1.0D, true));
+        this.goalSelector.addGoal(2, new MyrmexQueenAILeaveWater(this, 1.0D));
         this.goalSelector.addGoal(3, new MyrmexAIReEnterHive(this, 1.0D));
         this.goalSelector.addGoal(4, new MyrmexAIWanderHiveCenter(this, 1.0D));
         this.goalSelector.addGoal(5, new MyrmexQueenAIWander(this, 1D));
@@ -243,10 +254,56 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, true, new Predicate<LivingEntity>() {
             @Override
             public boolean apply(@Nullable LivingEntity entity) {
-                return entity != null && !EntityMyrmexBase.haveSameHive(EntityMyrmexQueen.this, entity) && DragonUtils.isAlive(entity) && !(entity instanceof Enemy);
+                return entity != null && isInTerritory(entity) && !EntityMyrmexBase.haveSameHive(EntityMyrmexQueen.this, entity) && DragonUtils.isAlive(entity) && !(entity instanceof Enemy);
             }
-        }));
+        }) {
+            @Override
+            public boolean canContinueToUse() {
+                return super.canContinueToUse() && isInTerritory(EntityMyrmexQueen.this.getTarget());
+            }
+        });
 
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (this.tickCount % 20 == 0) {
+            returnHome();
+        }
+    }
+
+    /**
+     * She is almost three blocks wide and gets stuck on the terrain on the way to the entrance (or the entrance is under
+     * water), so {@link MyrmexAIReEnterHive} alone left her outside for good. One taken far away by a player stays there.
+     */
+    private void returnHome() {
+        MyrmexHive hive = this.getHive();
+        if (hive == null || !this.canMove() || this.isPassenger() || this.isLeashed() || this.isNoAi() || this.isInHive()
+            || !hive.getCenter().closerToCenterThan(this.position(), HOME_DISTANCE)) {
+            this.secondsOutside = 0;
+            return;
+        }
+        if (this.getTarget() != null || ++this.secondsOutside < SECONDS_OUTSIDE) {
+            return;
+        }
+        this.secondsOutside = 0;
+        // also into water: she walks out of it (MyrmexQueenAILeaveWater); not into a room that was filled up
+        if (isLoadedAt(level(), hive.getCenter()) && (level().isEmptyBlock(hive.getCenter()) || level().isWaterAt(hive.getCenter()))) {
+            BlockPos home = this.groundedPos(hive.getCenter());
+            this.getNavigation().stop();
+            this.fallDistance = 0;
+            this.teleportTo(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D);
+        }
+    }
+
+    /**
+     * A queen of a hive hunts only what came into it. Under an open sky she saw every animal within 128 blocks and went
+     * after it instead of going home (#5197, #4297). Players and whoever hurt her are other goals.
+     */
+    private boolean isInTerritory(@Nullable LivingEntity entity) {
+        MyrmexHive hive = this.getHive();
+        return entity != null && (hive == null || hive.getCenter().distToCenterSqr(entity.position()) < getInHiveDistanceSq());
     }
 
     public void fall(float distance, float damageMultiplier) {

@@ -84,6 +84,11 @@ public class MyrmexAIAttackMelee extends Goal {
             this.myrmex.setTarget(null);
             this.myrmex.setLastHurtMob(null);
         }
+        // The place of a lost target stayed the goal of the navigation: a minute later the stuck handler took the myrmex
+        // for stuck and teleported it there, out of its hive
+        if (this.myrmex.getNavigation() instanceof AdvancedPathNavigate navigation) {
+            navigation.forgetTarget();
+        }
     }
 
     @Override
