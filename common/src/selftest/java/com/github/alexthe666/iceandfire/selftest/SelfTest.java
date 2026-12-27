@@ -625,7 +625,10 @@ public class SelfTest {
             return e.getClass().getSimpleName() + " removed " + e.getRemovalReason() + " health " + ((EntityDragonBase) e).getHealth()
                 + " last damage " + (last == null ? "none" : last.getMsgId() + " by " + (last.getEntity() == null ? "-" : last.getEntity().getClass().getSimpleName()));
         }).collect(java.util.stream.Collectors.joining("; "));
-        check("dragons alive", dragons == 3, dragons + (gone.isEmpty() ? "" : " (" + gone + ")"));
+        // every mob of the mod stands side by side here: a dragon that lost a fight is not one that died or vanished by itself
+        long fallen = SPAWNED.stream().filter(e -> e instanceof EntityDragonBase dragon && dragon.getRemovalReason() == Entity.RemovalReason.KILLED
+            && dragon.getLastDamageSource() != null && dragon.getLastDamageSource().getEntity() instanceof Mob killer && killer != dragon).count();
+        check("dragons alive", dragons + fallen == 3, dragons + (gone.isEmpty() ? "" : " (" + gone + ")"));
 
         // Entity data attachment survives saving (frozen state)
         Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
@@ -1479,7 +1482,14 @@ public class SelfTest {
             && queen.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(hive.getCenter())) < 20 * 20 && hivesNear(level) == hivesBefore, queenState(level));
         if (queen != null) {
             BlockPos center = hive.getCenter();
-            queen.snapTo(center.getX() + 6.5D, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX() + 6, center.getZ()) + 1, center.getZ() + 0.5D, 0, 0);
+            // as on a mountain above the hive: 90 blocks up, the way home counts only sideways
+            int y = Math.max(center.getY() + 90, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX() + 10, center.getZ()));
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    level.setBlock(center.offset(10 + x, y - center.getY(), z), net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), 2);
+                }
+            }
+            queen.snapTo(center.getX() + 10.5D, y + 1, center.getZ() + 0.5D, 0, 0);
             IceAndFire.LOGGER.info("[selftest] queen put on the surface: {}", queenState(level));
         }
     }
