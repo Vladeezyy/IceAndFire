@@ -49,6 +49,12 @@ dependencies {
         }
         modLocalRuntime fileTree(nested) { include '*.jar' }
     }
+    // Mod Menu's settings button; in dev runs only with -Pwith_modmenu (SCENE_ONLY=config tools/scenetest.sh)
+    modCompileOnly "maven.modrinth:modmenu:${modmenu_version}"
+    if (project.hasProperty('with_modmenu')) {
+        modLocalRuntime "maven.modrinth:modmenu:${modmenu_version}"
+        modLocalRuntime "maven.modrinth:placeholder-api:${placeholder_api_version}"
+    }
     // JEI common API (Mojang names, compile only)
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
