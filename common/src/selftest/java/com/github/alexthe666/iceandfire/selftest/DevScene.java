@@ -57,6 +57,7 @@ public final class DevScene {
     private static final boolean FPS_ONLY = "fps".equals(System.getenv("SCENE_ONLY"));
     private static final List<Integer> FPS = new ArrayList<>();
     private static boolean registeringHydra;
+    private static boolean registeringConfig;
     /** SCENE_ONLY=chains or lying: only the setup, the stage and ChainScene or LyingScene */
     private static final boolean CHAINS_ONLY = "chains".equals(System.getenv("SCENE_ONLY")) || LyingScene.ONLY;
     private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
@@ -76,6 +77,14 @@ public final class DevScene {
         () -> new ItemStack(IafItemRegistry.DEATHWORM_YELLOW_HELMET.get()));
 
     static {
+        if (ConfigScene.ONLY) {
+            registeringConfig = true;
+            at(ConfigScene.steps(60), mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+            registeringConfig = false;
+        }
         at(40, mc -> server(mc, DevScene::setup));
         at(45, mc -> setHudHidden(mc, true));
         at(60, mc -> server(mc, DevScene::buildStage));
@@ -717,7 +726,7 @@ public final class DevScene {
     }
 
     static void at(int t, Consumer<Minecraft> action) {
-        if ((HYDRA_ONLY || FPS_ONLY || CHAINS_ONLY) && t > 60 && !registeringHydra) {
+        if ((HYDRA_ONLY || FPS_ONLY || CHAINS_ONLY) && t > 60 && !registeringHydra || ConfigScene.ONLY && !registeringConfig) {
             return;
         }
         STEPS.add(Pair.of(t, action));
