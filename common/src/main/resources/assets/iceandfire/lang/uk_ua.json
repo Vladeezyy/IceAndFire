@@ -325,6 +325,7 @@
   "item.iceandfire.sea_serpent_armor.desc_1": "Забезпечує силу у воді. Повний сет броні додає більше сили.",
   "item.iceandfire.chain": "Залізний ланцюг",
   "item.iceandfire.chain.desc_0": "Подібно до повідця, можна прив'язати до стіни",
+  "item.iceandfire.chain.desc_0_ground": "Подібно до повідця, можна прив'язати до стіни або до землі",
   "item.iceandfire.chain.desc_1": "Неможливо зламати, можна використовувати для більшості мобів",
   "item.iceandfire.chain_sticky": "Липкий залізний ланцюг",
   "item.iceandfire.chain_sticky.desc_2": "З'єднує двох прикутих мобів",

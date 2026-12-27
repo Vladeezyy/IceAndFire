@@ -1,9 +1,12 @@
 package com.github.alexthe666.iceandfire.item;
 
+import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.EntityChainTie;
+import com.github.alexthe666.iceandfire.entity.props.ChainData;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -16,7 +19,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -36,37 +41,60 @@ public class ItemChain extends Item {
     public static final double CHAIN_SEARCH = 16.0D;
 
     public static void attachToFence(Player player, Level worldIn, BlockPos fence) {
-        // the server ties the knot: the wall click also fires on the client, where a knot made there has no entity id
-        // (26.2 and newer crash on it) and only plays the placement sound a second time
-        if (worldIn.isClientSide()) {
-            return;
+        attach(player, worldIn, fence, false);
+    }
+
+    /**
+     * A click at the ground while a mob is on the player's chain, with an empty hand or a chain in it: anchors the chain
+     * there. Called on both sides, so that the client does not go on to use the other hand (a torch in it).
+     *
+     * @return whether the click was one for the chain
+     */
+    public static boolean attachToGround(Player player, Level worldIn, BlockPos clicked, @Nullable Direction face, ItemStack held) {
+        if (!IafConfig.realisticChains || face != Direction.UP || player.isSpectator() || !held.isEmpty() && !(held.getItem() instanceof ItemChain)) {
+            return false;
         }
+        BlockState state = worldIn.getBlockState(clicked);
+        // chests, crafting tables and the like open as usual
+        if (state.hasBlockEntity() || state.getMenuProvider(worldIn, clicked) != null) {
+            return false;
+        }
+        // grass and thin snow: the ground below them
+        BlockPos pos = state.canBeReplaced() ? clicked : clicked.above();
+        return EntityChainTie.canAnchorAt(worldIn, pos) && attach(player, worldIn, pos, true);
+    }
+
+    private static boolean attach(Player player, Level worldIn, BlockPos pos, boolean ground) {
         // A chain holds within 7 blocks (ChainData): 16 is enough. 30 and getCapability walked a 60-block cube and gave
         // mod data to every mob in it on any click at a wall
-        double d0 = CHAIN_SEARCH;
-        int i = fence.getX();
-        int j = fence.getY();
-        int k = fence.getZ();
+        boolean attached = false;
 
-        for (LivingEntity livingEntity : worldIn.getEntitiesOfClass(LivingEntity.class, new AABB((double) i - d0, (double) j - d0, (double) k - d0, (double) i + d0, (double) j + d0, (double) k + d0))) {
-            EntityDataProvider.getExisting(livingEntity).ifPresent(data -> {
-                if (data.chainData.isChainedTo(player)) {
-                    EntityChainTie entityleashknot = EntityChainTie.getKnotForPosition(worldIn, fence);
+        for (LivingEntity livingEntity : worldIn.getEntitiesOfClass(LivingEntity.class, new AABB(Vec3.atLowerCornerOf(pos), Vec3.atLowerCornerOf(pos)).inflate(CHAIN_SEARCH))) {
+            ChainData chains = EntityDataProvider.getExisting(livingEntity).map(data -> data.chainData).orElse(null);
+            if (chains == null || !chains.isChainedTo(player)) {
+                continue;
+            }
+            attached = true;
+            // the server ties the knot: the click also fires on the client, where a knot made there has no entity id
+            // (26.2 and newer crash on it) and only plays the placement sound a second time
+            if (worldIn.isClientSide()) {
+                break;
+            }
+            EntityChainTie knot = EntityChainTie.getKnotForPosition(worldIn, pos);
 
-                    if (entityleashknot == null) {
-                        entityleashknot = EntityChainTie.createTie(worldIn, fence);
-                    }
+            if (knot == null) {
+                knot = ground ? EntityChainTie.createAnchor(worldIn, pos) : EntityChainTie.createTie(worldIn, pos);
+            }
 
-                    data.chainData.removeChain(player);
-                    data.chainData.attachChain(entityleashknot);
-                }
-            });
+            chains.removeChain(player);
+            chains.attachChain(knot);
         }
+        return attached;
     }
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.iceandfire.chain.desc_0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(IafConfig.realisticChains ? "item.iceandfire.chain.desc_0_ground" : "item.iceandfire.chain.desc_0").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.iceandfire.chain.desc_1").withStyle(ChatFormatting.GRAY));
         if (sticky) {
             tooltip.add(Component.translatable("item.iceandfire.chain_sticky.desc_2").withStyle(ChatFormatting.GREEN));

@@ -911,6 +911,12 @@ public class AdvancedPathNavigate extends AbstractAdvancedPathNavigate {
         super.stop();
     }
 
+    /** Stops and drops the goal, so that the stuck handler does not teleport the mob to it later. */
+    public void forgetTarget() {
+        stop();
+        desiredPos = BlockPos.ZERO;
+    }
+
     @Nullable
     @Override
     public PathResult moveToLivingEntity(final Entity e, final double speed) {

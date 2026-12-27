@@ -124,7 +124,8 @@ public class IafDragonLogic {
             dragon.setInSittingPose(false);
         }
         if (!dragon.canMove()) {
-            if (dragon.getTarget() != null) {
+            // lying on its chains it still attacks
+            if (dragon.getTarget() != null && (!dragon.isLyingDown() || dragon.isOrderedToSit() || dragon.isModelDead())) {
                 dragon.setTarget(null);
                 ticksAfterClearingTarget = dragon.level().getGameTime();
             }
@@ -148,6 +149,14 @@ public class IafDragonLogic {
         }
         if (dragon.getControllingPassenger() == null && !dragon.useFlyingPathFinder() && !dragon.isHovering() && dragon.navigatorType != 0) {
             dragon.switchNavigator(0);
+        }
+        // Tied down in the air
+        if ((dragon.isFlying() || dragon.isHovering()) && dragon.isHeldDown()) {
+            dragon.setFlying(false);
+            dragon.setHovering(false);
+            dragon.setTackling(false);
+            dragon.flyTicks = 0;
+            dragon.hoverTicks = 0;
         }
         // Dragon landing
         if (dragon.getControllingPassenger() == null && !dragon.isOverAir() && dragon.doesWantToLand() && (dragon.isFlying() || dragon.isHovering()) && !dragon.isInWater()) {
@@ -278,6 +287,41 @@ public class IafDragonLogic {
         }
     }
 
+    /**
+     * A dragon tied to a wall or to the ground lies down (IafConfig.tiedDragonsLieDown), and with it on it attacks with its
+     * mouth only. Asked every 5 ticks; off it costs a look at the config and at the flag.
+     */
+    public void updateLyingDown() {
+        if (!IafConfig.tiedDragonsLieDown && !dragon.isLyingDown()) {
+            return;
+        }
+        if (dragon.tickCount % 5 == 0) {
+            dragon.setLyingDown(IafConfig.tiedDragonsLieDown && !dragon.isModelDead() && !dragon.isVehicle() && !dragon.isPassenger()
+                && !dragon.isFlying() && !dragon.isHovering() && (dragon.isLyingDown() || dragon.onGround()) && dragon.isHeldDown());
+        }
+        if (!dragon.isLyingDown()) {
+            return;
+        }
+        LivingEntity target = dragon.getTarget();
+        if (target == null || !dragon.isInFrontOfLying(target)) {
+            if (dragon.isBreathingFire() && dragon.burningTarget == null) {
+                dragon.setBreathingFire(false);
+                dragon.fireTicks = 0;
+            }
+            return;
+        }
+        dragon.turnLyingHead(target);
+        dragon.usingGroundAttack = true;
+        // tail, wings and the grab need a standing dragon
+        float reach = 2.5F + dragon.getRenderSize() * 0.33F;
+        boolean near = dragon.getBoundingBox().inflate(reach).intersects(target.getBoundingBox());
+        dragon.groundAttack = near || dragon.getDragonStage() < 2 ? IafDragonAttacks.Ground.BITE : IafDragonAttacks.Ground.FIRE;
+        if (near && dragon.isBreathingFire()) {
+            dragon.setBreathingFire(false);
+            dragon.fireTicks = 0;
+        }
+    }
+
     public boolean attackTarget(Entity target, Player ridingPlayer, float damage) {
         if (ridingPlayer == null)
             return target.hurt(target.level().damageSources().mobAttack(dragon), damage);
@@ -358,6 +402,15 @@ public class IafDragonLogic {
         } else {
             if (dragon.sleepProgress > 0.0F)
                 dragon.sleepProgress -= 0.5F;
+        }
+
+        if (dragon.isLyingDown() && !dragon.isModelDead()) {
+            if (dragon.lieProgress < 20.0F)
+                dragon.lieProgress += 1F;
+        } else if (!dragon.isModelDead() || dragon.modelDeadProgress >= 20.0F) {
+            // killed lying it goes over to the dead pose from there, without getting up
+            if (dragon.lieProgress > 0.0F)
+                dragon.lieProgress -= 0.5F;
         }
 
         final boolean sitting = dragon.isOrderedToSit() && !dragon.isModelDead() && !sleeping;

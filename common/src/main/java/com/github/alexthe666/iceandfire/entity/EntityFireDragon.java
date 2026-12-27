@@ -165,7 +165,7 @@ public class EntityFireDragon extends EntityDragonBase {
     @Override
     public void aiStep() {
         super.aiStep();
-        LivingEntity attackTarget = this.getTarget();
+        LivingEntity attackTarget = this.getReachableTarget();
         if (!level().isClientSide && attackTarget != null) {
             if (this.getBoundingBox().inflate(2.5F + this.getRenderSize() * 0.33F, 2.5F + this.getRenderSize() * 0.33F, 2.5F + this.getRenderSize() * 0.33F).intersects(attackTarget.getBoundingBox())) {
                 doHurtTarget(attackTarget);

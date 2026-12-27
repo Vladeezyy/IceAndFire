@@ -105,6 +105,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     private static final EntityDataAccessor<Integer> AGE_TICKS = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> GENDER = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> LYING_DOWN = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SLEEPING = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FIREBREATHING = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HOVERING = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
@@ -138,6 +139,9 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     public double maximumArmor;
     public float sitProgress;
     public float sleepProgress;
+    /** Lying tied down, 0 to 20 */
+    public float lieProgress;
+    public float prevLieProgress;
     public float hoverProgress;
     public float flyProgress;
     public float fireBreathProgress;
@@ -220,7 +224,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     private Animation currentAnimation;
     private float lastScale;
 
-    private EntityDragonPart headPart;
+    EntityDragonPart headPart;
     private EntityDragonPart neckPart;
     private EntityDragonPart rightWingUpperPart;
     private EntityDragonPart rightWingLowerPart;
@@ -607,6 +611,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         builder.define(GENDER, false);
         builder.define(VARIANT, 0);
         builder.define(SLEEPING, false);
+        builder.define(LYING_DOWN, false);
         builder.define(FIREBREATHING, false);
         builder.define(HOVERING, false);
         builder.define(FLYING, false);
@@ -728,6 +733,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         compound.putInt("DeathStage", this.getDeathStage());
         compound.putBoolean("ModelDead", this.isModelDead());
         compound.putFloat("DeadProg", this.modelDeadProgress);
+        compound.putBoolean("LyingDown", this.isLyingDown());
         compound.putBoolean("Tackle", this.isTackling());
         compound.putBoolean("HasHomePosition", this.hasHomePosition);
         compound.putString("CustomPose", this.getCustomPose());
@@ -771,6 +777,10 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         this.setDeathStage(compound.getInt("DeathStage"));
         this.setModelDead(compound.getBoolean("ModelDead"));
         this.modelDeadProgress = compound.getFloat("DeadProg");
+        if (compound.getBoolean("LyingDown")) {
+            this.entityData.set(LYING_DOWN, true);
+            this.lieProgress = this.prevLieProgress = 20.0F;
+        }
         this.setCustomPose(compound.getString("CustomPose"));
         this.hasHomePosition = compound.getBoolean("HasHomePosition");
         if (hasHomePosition && compound.getInt("HomeAreaX") != 0 && compound.getInt("HomeAreaY") != 0 && compound.getInt("HomeAreaZ") != 0) {
@@ -964,6 +974,8 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                 this.modelDeadProgress = this.prevModelDeadProgress = 20.0F;
             } else if (key == SLEEPING && this.entityData.get(SLEEPING)) {
                 this.sleepProgress = this.prevAnimationProgresses[1] = 20.0F;
+            } else if (key == LYING_DOWN && this.entityData.get(LYING_DOWN)) {
+                this.lieProgress = this.prevLieProgress = 20.0F;
             }
         }
     }
@@ -981,7 +993,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public void setHovering(boolean hovering) {
-        this.entityData.set(HOVERING, hovering);
+        this.entityData.set(HOVERING, hovering && !this.isHeldDown());
     }
 
     @Override
@@ -990,7 +1002,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public void setFlying(boolean flying) {
-        this.entityData.set(FLYING, flying);
+        this.entityData.set(FLYING, flying && !this.isHeldDown());
     }
 
     public boolean useFlyingPathFinder() {
@@ -1076,7 +1088,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     public boolean canMove() {
         return !this.isOrderedToSit() && !this.isSleeping() &&
                 this.getControllingPassenger() == null && !this.isPassenger() &&
-                !this.isModelDead() && sleepProgress == 0 &&
+                !this.isModelDead() && sleepProgress == 0 && lieProgress == 0 && !this.isLyingDown() &&
                 this.getAnimation() != ANIMATION_SHAKEPREY;
     }
 
@@ -1764,6 +1776,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             } else {
                 logic.updateDragonServer();
                 logic.updateDragonAttack();
+                logic.updateLyingDown();
             }
         }
         level().getProfiler().pop();
@@ -1789,6 +1802,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         super.aiStep();
         this.prevModelDeadProgress = this.modelDeadProgress;
         this.prevDiveProgress = this.diveProgress;
+        this.prevLieProgress = this.lieProgress;
         prevAnimationProgresses[0] = this.sitProgress;
         prevAnimationProgresses[1] = this.sleepProgress;
         prevAnimationProgresses[2] = this.hoverProgress;
@@ -2571,6 +2585,119 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         return EntityDataProvider.getExisting(this).map(data -> !data.chainData.getChainedTo().isEmpty()).orElse(false);
     }
 
+    /**
+     * Tied to a wall or to the ground: every way to take off goes through setHovering and setFlying, which ask this first.
+     * In water and lava it may still rise, or it could not get out.
+     */
+    public boolean isHeldDown() {
+        return (IafConfig.realisticChains || IafConfig.tiedDragonsLieDown) && !this.isInWater() && !this.isInLava()
+            && EntityDataProvider.getExisting(this).map(data -> data.chainData.isTied()).orElse(false);
+    }
+
+    /** The segments of the neck and the head of the lying pose, from pivot to pivot and to the mouth, in pixels of the model */
+    private static final float[] LYING_NECK = {4.55F, 4.5F, 5.5F, 7.8F};
+    /** Where the neck of the lying pose starts in front of the middle of the dragon, and how high the mouth is */
+    private static final float LYING_NECK_START = 8.15F;
+    private static final float LYING_MOUTH_HEIGHT = 1.5F;
+    /** How far a lying dragon turns its head to a side, and raises it */
+    public static final float LYING_HEAD_TURN = 50.0F;
+    public static final float LYING_HEAD_LIFT = 35.0F;
+    /** It attacks what is within this angle to a side of its body */
+    private static final float LYING_REACH = 65.0F;
+
+    /** Tied down by chains (IafConfig.tiedDragonsLieDown): flat on the ground, only the head moves */
+    public boolean isLyingDown() {
+        return this.entityData.get(LYING_DOWN);
+    }
+
+    public void setLyingDown(boolean lying) {
+        if (lying && !this.isLyingDown()) {
+            this.setYRot(this.yBodyRot);
+        }
+        this.entityData.set(LYING_DOWN, lying);
+    }
+
+    /** The target to attack: none while a dragon lies and the target is not in front of it. */
+    @Nullable
+    protected LivingEntity getReachableTarget() {
+        LivingEntity target = this.getTarget();
+        return target == null || !this.isLyingDown() || this.isInFrontOfLying(target) ? target : null;
+    }
+
+    public boolean isInFrontOfLying(Entity entity) {
+        return Math.abs(this.lyingAngleTo(entity)) <= LYING_REACH;
+    }
+
+    /** From the root of the neck, not the middle of the body: next to the neck is not in front */
+    private float lyingAngleTo(Entity entity) {
+        float start = LYING_NECK_START / 16 * this.getRenderSize() / 3;
+        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        double x = entity.getX() - this.getX() + Mth.sin(yaw) * start;
+        double z = entity.getZ() - this.getZ() - Mth.cos(yaw) * start;
+        return Mth.wrapDegrees((float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F - this.yBodyRot);
+    }
+
+    /** Turns the head of a lying dragon to its target, some degrees a tick from where it was at the end of the last one. */
+    public void turnLyingHead(Entity entity) {
+        float yaw = this.yBodyRot + clampAngle(this.lyingAngleTo(entity), LYING_HEAD_TURN);
+        this.yHeadRot = this.yHeadRotO + clampAngle(Mth.wrapDegrees(yaw - this.yHeadRotO), 8.0F);
+        double up = entity.getEyeY() - this.getY();
+        double away = Math.sqrt(this.distanceToSqr(entity.getX(), this.getY(), entity.getZ()));
+        float lift = (float) (Mth.atan2(up, away) * Mth.RAD_TO_DEG);
+        lift = Math.max(0, Math.min(lift, LYING_HEAD_LIFT));
+        this.setXRot(this.xRotO + clampAngle(-lift - this.xRotO, 5.0F));
+    }
+
+    private static float clampAngle(float angle, float limit) {
+        return Math.max(-limit, Math.min(angle, limit));
+    }
+
+    /** The position of the head standing, or on the way from it to the ground. */
+    protected Vec3 withLyingHead(double x, double y, double z) {
+        return this.lieProgress > 0 ? this.lyingHeadPosition(x, y, z) : new Vec3(x, y, z);
+    }
+
+    /** The mouth of the lying pose, the same way as the animator bends the neck: a quarter of the turn at each joint. */
+    private Vec3 lyingHeadPosition(double x, double y, double z) {
+        float scale = this.getRenderSize() / 48;
+        float turn = clampAngle(Mth.wrapDegrees(this.yHeadRot - this.yBodyRot), LYING_HEAD_TURN) / 4 * Mth.DEG_TO_RAD;
+        float lift = Math.max(0, Math.min(-this.getXRot(), LYING_HEAD_LIFT)) / 4 * Mth.DEG_TO_RAD;
+        float front = LYING_NECK_START;
+        float side = 0;
+        float up = LYING_MOUTH_HEIGHT;
+        for (int i = 0; i < 4; i++) {
+            float flat = LYING_NECK[i] * Mth.cos(lift * (i + 1));
+            front += flat * Mth.cos(turn * (i + 1));
+            side += flat * Mth.sin(turn * (i + 1));
+            up += LYING_NECK[i] * Mth.sin(lift * (i + 1));
+        }
+        float sin = Mth.sin(this.yBodyRot * Mth.DEG_TO_RAD);
+        float cos = Mth.cos(this.yBodyRot * Mth.DEG_TO_RAD);
+        float part = this.lieProgress / 20;
+        return new Vec3(
+            Mth.lerp(part, x, this.getX() + (-sin * front - cos * side) * scale),
+            Mth.lerp(part, y, this.getY() + up * scale),
+            Mth.lerp(part, z, this.getZ() + (cos * front - sin * side) * scale));
+    }
+
+    @Override
+    public void lookAt(@NotNull Entity entity, float maxYRotIncrease, float maxXRotIncrease) {
+        // the attacks turn the whole dragon
+        if (!this.isLyingDown()) {
+            super.lookAt(entity, maxYRotIncrease, maxXRotIncrease);
+        }
+    }
+
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        if (this.isLyingDown()) {
+            this.yBodyRot = this.getYRot();
+            this.yHeadRot = this.yBodyRot + clampAngle(Mth.wrapDegrees(this.yHeadRot - this.yBodyRot), LYING_HEAD_TURN);
+            return animStep;
+        }
+        return super.tickHeadTurn(yRot, animStep);
+    }
+
     @Override
     protected void dropFromLootTable(@NotNull DamageSource damageSourceIn, boolean attackedRecently) {
     }
@@ -2744,7 +2871,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         final float headPosX = (float) (getX() + (xzMod) * Mth.cos((float) ((getYRot() + 90) * Math.PI / 180)));
         final float headPosY = (float) (getY() + (0.7F + sitProg + hoverProg + deadProg + epicRoarProg + sleepProg + flyProg + pitchMulti) * getRenderSize() * 0.3F);
         final float headPosZ = (float) (getZ() + (xzMod) * Mth.sin((float) ((getYRot() + 90) * Math.PI / 180)));
-        return new Vec3(headPosX, headPosY, headPosZ);
+        return this.withLyingHead(headPosX, headPosY, headPosZ);
     }
 
     public abstract void stimulateFire(double burnX, double burnY, double burnZ, int syncType);

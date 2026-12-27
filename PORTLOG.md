@@ -58,7 +58,7 @@ Collected from open issues of `AlexModGuy/Ice_and_Fire` (sorted by reactions and
 | [#5157](https://github.com/AlexModGuy/Ice_and_Fire/issues/5157) amphithere sits in the air after the rider gets off | "Stay" applies again only on the ground |
 | [#5192](https://github.com/AlexModGuy/Ice_and_Fire/issues/5192), [#5208](https://github.com/AlexModGuy/Ice_and_Fire/issues/5208) riding lag on servers (not reproduced: net test with an adult dragon keeps 20 game ticks per second on the client) | Every dragon part called `markHurt()` every tick: a motion packet per part per tick to every player tracking it, ~200 packets/s per dragon (measured with `tools/nettest.sh`). Removed |
 | Server crash when a death worm of an unknown variant, a myrmex swarmer or a troll of an unknown type died (null loot table; found by the stress test: a dragon burning myrmexes) | `BuiltInLootTables.EMPTY`; the self-test kills every creature once |
-| [#5197](https://github.com/AlexModGuy/Ice_and_Fire/issues/5197), [#4297](https://github.com/AlexModGuy/Ice_and_Fire/issues/4297) myrmex queen leaves or vanishes from her hive | A queen that "saw the sky" (`canSeeSkyFromBelowWater`: also under water, e.g. a water entrance above her, or a broken ceiling) dug a new nest, teleported into it and left her hive. Only a queen without a hive digs now; the queen wanders only without a hive; myrmexes wander to their own hive first. Self-test reproduces it (water shaft above the queen) |
+| [#5197](https://github.com/AlexModGuy/Ice_and_Fire/issues/5197), [#4297](https://github.com/AlexModGuy/Ice_and_Fire/issues/4297) myrmex queen leaves or vanishes from her hive | A queen that "saw the sky" (`canSeeSkyFromBelowWater`: also under water, e.g. a water entrance above her, or a broken ceiling) dug a new nest, teleported into it and left her hive. Only a queen without a hive digs now; the queen wanders only without a hive; myrmexes wander to their own hive first. Self-test reproduces it (water shaft above the queen). After beta.19 she still could leave: the falling water lifted her up the shaft, on the surface she hunted every animal within 128 blocks (above going home), and the place of a lost target stayed the goal of the navigation, so the stuck handler teleported her there a minute later (97 blocks from the hive). Now she hunts only what is in her hive, walks out of the water (`MyrmexQueenAILeaveWater`), a lost target is forgotten (`AdvancedPathNavigate.forgetTarget`, all myrmexes), and after 30 s outside within 64 blocks without a fight she is put back into the hive (almost 3 blocks wide, she gets stuck on the way to the entrance). The self-test had passed by luck: its shaft was as wide as she is |
 | Block updates (podium, lectern, dragonforge, jar, pixie house) went to every player of every dimension (a player in the Nether got the podium of the same position in the Overworld); dragon forge sent its cook time every tick to everybody while a dragon breathed on it | All 25 `sendMSGToAll` → players tracking the entity or the chunk of the block, in its level (`IceAndFire.sendMSGToTracking`) |
 | Light gray banner patterns showed their raw key in every language (`.silver` instead of `light_gray`) | Keys renamed in the 15 languages |
 | Dragon corpses in caves below y 0 floated (sink check at y > -1) | World floor |
@@ -439,3 +439,36 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
   (fabric/neoforge) 10573247/10573249, 10573251/10573254, 10573256/10573257, 10573258/10573260, 10573261/10573262. CI green on every
   branch (self-test NeoForge/Fabric: 83/82, 88/87, 89/87, 88/87, 89/88, 26.4 90/89). 26.4 the same day, files
   10573312/10573313, after Rampart v1.1.0+26.4 (10573306/10573307).
+
+## Unreleased (2026-12-26): chains
+
+- Option `realisticChains`, off by default: without it flight, griefing, the click and the look are as before; the fixed look-up
+  of the knots (below) is always on.
+- `EntityDragonBase.isHeldDown()`: tied to an `EntityChainTie` and the option on. Asked by `setFlying`/`setHovering` (every
+  take-off goes through them), by `IafDragonLogic` (tied in the air) and by `DragonUtils.canGrief`. Not in water or lava.
+- `EntityChainTie` anchor mode (synced flag, saved as `Anchor`): stands in the free block above a full top face. The click is
+  `ItemChain.attachToGround`, called from the RightClickBlock event on both sides and canceled, or the client uses the off hand too.
+- `ChainData`: a knot not loaded yet is looked up again every 10 ticks (server: for a minute) instead of once. Before, a chain to a
+  knot in another chunk could be lost with a restart, and was not drawn after the knot left the client's view and came back.
+- `RenderChain.renderHanging`: a parabola of up to 10 segments (3 beyond 32 blocks), clamped to the ground line.
+- Tests: `ChainTest` (self-test), `SCENE_ONLY=chains tools/scenetest.sh` (pictures, the click, FPS and tick time).
+
+## Unreleased (2026-12-27): tied dragons lie down
+
+- Option `tiedDragonsLieDown`, off by default. `IafDragonLogic.updateLyingDown` (server, every 5 ticks) sets the synced flag
+  `LYING_DOWN`; both sides count `lieProgress` from it. `isHeldDown()` is true with either of the two options.
+- Behaviour: `canMove()` is false, but the target stays; the body never turns (`lookAt`, `tickHeadTurn`), the head up to 50 degrees
+  to a side and 35 up. Attacks: bite when near, else breath, only at targets within 65 degrees of the front.
+- Pose: `DragonTabulaModelAnimator.poseLying`: body, wings, legs and tail of the mod's own dead pose, the neck stretched out just above
+  the ground (`lyingNeckAngle`, one number per kind). `EntityDragonBase.lyingHeadPosition` finds the mouth of that pose by the same
+  bends, so the breath starts there: change them together. `LyingScene` compares the two.
+- The hitboxes go down with it, the box of the head follows the mouth. The ray of the breath starts at the mouth, not at eye height.
+- Tests: `LyingTest` (self-test), `SCENE_ONLY=lying tools/scenetest.sh` (pictures, mouth against breath, FPS and tick time;
+  `SCENE_COST=0` leaves the cost out).
+- Cost, 30 tied dragons in view, 1.21.1, one client: lying is 0.2-0.3 ms per frame cheaper on NeoForge (4.3-4.4 against 4.6 ms) and
+  0.1-0.6 on Fabric (4.1-4.3 against 4.3-4.7), its pose replaces the usual one. Ms per tick the same (3.1-3.6 against 3.2-3.7).
+
+## 2.1.13-beta.20 (2026-12-27, every version)
+
+- Everything of the two "Unreleased" sections above and the myrmex queen (table, #5197).
+- For Minecraft 26.4 there is one release now, `+26.4.1`: the jar loads on 26.4 and 26.4.1.
