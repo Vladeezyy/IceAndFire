@@ -20,4 +20,8 @@ public class LightningTabulaDragonAnimator extends DragonTabulaModelAnimator<Ent
         return DragonAnimationsLibrary.getModel(pose, EnumDragonModelTypes.LIGHTNING_DRAGON_MODEL);
     }
 
+    @Override
+    protected float lyingNeckAngle() {
+        return 8.7F;
+    }
 }

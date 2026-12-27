@@ -32,6 +32,13 @@ Off by default; config, "Realistic Chains". When on:
 
 On a server the first two go by the server's config, the look by each player's own. Idea: Pengu.
 
+## Tied dragons lie down (optional)
+
+Off by default; config, "Tied Dragons Lie Down". A dragon chained to a wall or to the ground lies flat on the ground: it cannot
+walk or fly and does not turn. It moves its head, bites what is next to it and breathes from its mouth at what is in front of it,
+not at what is behind it. It gets up when freed, or when somebody rides it. Works with and without Realistic Chains; on a server
+the server's config decides. Idea: Pengu.
+
 ## Fixed bugs of the original
 
 - Log flooded with "UUID of added entity already exists: Dragon Part" ([#5089](https://github.com/AlexModGuy/Ice_and_Fire/issues/5089), [#5360](https://github.com/AlexModGuy/Ice_and_Fire/issues/5360)); dragon parts of old worlds
