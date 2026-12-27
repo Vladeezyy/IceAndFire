@@ -83,6 +83,10 @@ class LyingTest {
             force(level, true);
         } else if (tick == 860) {
             start(level);
+        } else if (tick > 860 && tick < 920 && tick != 890) {
+            // until it lies it looks around and may turn, also in the tick it lies down: lying it reaches only what is in front of it,
+            // and the targets are in the west
+            CASES.stream().filter(Case::tied).forEach(LyingTest::faceWest);
         } else if (tick == 890) {
             for (Case c : CASES) {
                 SelfTest.check(c.name + " dragon stands with the option off", !c.dragon.isLyingDown() && c.dragon.lieProgress == 0 && c.dragon.onGround(), "lying " + c.dragon.isLyingDown() + ", on ground " + c.dragon.onGround());
@@ -141,9 +145,7 @@ class LyingTest {
                 }
             }
             c.dragon = types.get(i).create(level);
-            c.dragon.moveTo(c.middle.getX() + 0.5, c.middle.getY(), c.middle.getZ() + 0.5, 90, 0);
-            c.dragon.yBodyRot = 90;
-            c.dragon.setYHeadRot(90);
+            faceWest(c);
             c.dragon.setAgeInDays(60);
             c.dragon.setPersistenceRequired();
             level.addFreshEntity(c.dragon);
@@ -157,6 +159,12 @@ class LyingTest {
             }
             CASES.add(c);
         }
+    }
+
+    private static void faceWest(Case c) {
+        c.dragon.moveTo(c.middle.getX() + 0.5, c.middle.getY(), c.middle.getZ() + 0.5, 90, 0);
+        c.dragon.yBodyRot = 90;
+        c.dragon.setYHeadRot(90);
     }
 
     private static void watch(Case c) {

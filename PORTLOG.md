@@ -472,3 +472,11 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
 
 - Everything of the two "Unreleased" sections above and the myrmex queen (table, #5197).
 - For Minecraft 26.4 there is one release now, `+26.4.1`: the jar loads on 26.4 and 26.4.1.
+- Found by CI on the first try, before the release: the 64 blocks after which the queen is not brought home counted height too (a hive
+  90 blocks under a mountain top; now only sideways, the self-test puts her 90 blocks above it), and `LyingTest` failed now and then,
+  a dragon that turned right before it lay down had the target out of reach.
+- A lying dragon now bites exactly as far as the bite hits (`IafDragonLogic.getBiteReach`) and starts it itself. Before, "near" was
+  wider than the start of the bite in `aiStep`: an ice dragon neither bit nor breathed at a target in between. Measured with 2700
+  dragons (3 kinds, 30/60/110 days, target 4-12 blocks away): each living one with the target in front of it attacked.
+- `dragons alive` that failed once before beta.19: the dragons of that scene fight, the lightning dragon killed the ice dragon. Killed by
+  another mob counts as fine now, gone or dead by itself does not.
