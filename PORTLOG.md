@@ -452,3 +452,18 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
   knot in another chunk could be lost with a restart, and was not drawn after the knot left the client's view and came back.
 - `RenderChain.renderHanging`: a parabola of up to 10 segments (3 beyond 32 blocks), clamped to the ground line.
 - Tests: `ChainTest` (self-test), `SCENE_ONLY=chains tools/scenetest.sh` (pictures, the click, FPS and tick time).
+
+## Unreleased (2026-12-27): tied dragons lie down
+
+- Option `tiedDragonsLieDown`, off by default. `IafDragonLogic.updateLyingDown` (server, every 5 ticks) sets the synced flag
+  `LYING_DOWN`; both sides count `lieProgress` from it. `isHeldDown()` is true with either of the two options.
+- Behaviour: `canMove()` is false, but the target stays; the body never turns (`lookAt`, `tickHeadTurn`), the head up to 50 degrees
+  to a side and 35 up. Attacks: bite when near, else breath, only at targets within 65 degrees of the front.
+- Pose: `DragonTabulaModelAnimator.poseLying`: body, wings, legs and tail of the mod's own dead pose, the neck stretched out just above
+  the ground (`lyingNeckAngle`, one number per kind). `EntityDragonBase.lyingHeadPosition` finds the mouth of that pose by the same
+  bends, so the breath starts there: change them together. `LyingScene` compares the two.
+- The hitboxes go down with it, the box of the head follows the mouth. The ray of the breath starts at the mouth, not at eye height.
+- Tests: `LyingTest` (self-test), `SCENE_ONLY=lying tools/scenetest.sh` (pictures, mouth against breath, FPS and tick time;
+  `SCENE_COST=0` leaves the cost out).
+- Cost, 30 tied dragons in view, 1.21.1, one client: lying is 0.2-0.3 ms per frame cheaper on NeoForge (4.3-4.4 against 4.6 ms) and
+  0.1-0.6 on Fabric (4.1-4.3 against 4.3-4.7), its pose replaces the usual one. Ms per tick the same (3.1-3.6 against 3.2-3.7).

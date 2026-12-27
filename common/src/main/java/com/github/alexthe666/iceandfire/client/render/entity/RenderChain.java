@@ -78,7 +78,7 @@ public class RenderChain {
             float across = Math.clamp(toX * cos + toZ * sin, -0.15F * size, 0.15F * size);
             fromX = across * cos - along * sin;
             fromZ = across * sin + along * cos;
-            float low = Math.max(dragon.modelDeadProgress, Math.max(dragon.sleepProgress, dragon.sitProgress)) / 20.0F;
+            float low = Math.max(dragon.modelDeadProgress, Math.max(dragon.lieProgress, Math.max(dragon.sleepProgress, dragon.sitProgress))) / 20.0F;
             fromY = size * (0.7F - 0.4F * low);
         }
 

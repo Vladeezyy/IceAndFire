@@ -174,7 +174,7 @@ public class EntityIceDragon extends EntityDragonBase {
     @Override
     public void aiStep() {
         super.aiStep();
-        LivingEntity attackTarget = this.getTarget();
+        LivingEntity attackTarget = this.getReachableTarget();
         if (!level().isClientSide && this.isInLava() && this.isAllowedToTriggerFlight() && !this.isModelDead()) {
             this.setHovering(true);
             this.setInSittingPose(false);

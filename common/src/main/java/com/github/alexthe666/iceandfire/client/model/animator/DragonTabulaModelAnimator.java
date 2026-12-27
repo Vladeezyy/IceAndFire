@@ -39,6 +39,9 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
     private boolean[] tail;
     private boolean[] finger;
     private boolean[] thigh;
+    /** The lying pose, 6 floats per cube (rotation and pivot) */
+    private float[] lying;
+    private static final int LYING_STRIDE = 6;
     private AdvancedModelBox bodyUpper, bodyLower, neck1, neck2, jaw;
     private AdvancedModelBox thighL, thighR, legL, legR, armL1, armL2, armR1, armR2;
 
@@ -90,6 +93,7 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
         flyCubes = align(flyPoses);
         swimCubes = align(swimPoses);
         Arrays.fill(alignedPoses, null);
+        lying = null;
         resolvedModel = model;
     }
 
@@ -174,7 +178,16 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
         float degree_fly = 0.5F;
 
         if (entity.isModelDead()) {
+            if (entity.lieProgress > 0 && entity.modelDeadProgress < 20) {
+                poseLying(model, entity, entity.lieProgress / 20, ageInTicks, 0, 0, partialTick);
+            }
             poseDead(entity, partialTick);
+            return;
+        }
+
+        if (entity.lieProgress >= 20 && entity.prevLieProgress >= 20) {
+            // all of it is covered by the lying pose
+            poseLying(model, entity, 1, ageInTicks, rotationYaw, rotationPitch, partialTick);
             return;
         }
 
@@ -243,6 +256,9 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
                     1.0F, 0.5F, 0.5F, -0.15F, -0.15F, 0F,
                     partialTick
             );
+        }
+        if (entity.lieProgress > 0 || entity.prevLieProgress > 0) {
+            poseLying(model, entity, Mth.lerp(partialTick, entity.prevLieProgress, entity.lieProgress) / 20, ageInTicks, rotationYaw, rotationPitch, partialTick);
         }
     }
 
@@ -418,6 +434,87 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
         }
     }
 
+    /**
+     * Tied down: the body, the wings, the legs and the tail as in the pose of a dead dragon, the neck stretched out just above
+     * the ground and alive. EntityDragonBase.lyingHeadPosition finds the mouth of this pose: keep the two alike.
+     */
+    private void poseLying(TabulaModel model, T entity, float part, float ageInTicks, float yaw, float pitch, float partialTick) {
+        if (lying == null) {
+            lying = lyingPose();
+        }
+        // the jaw keeps what the animations did to it (bite, roar) and opens for the breath
+        float jawX = jaw.rotateAngleX;
+        for (int i = 0, k = 0; i < cubes.length; i++, k += LYING_STRIDE) {
+            AdvancedModelBox cube = cubes[i];
+            if (part >= 1) {
+                cube.rotateAngleX = lying[k];
+                cube.rotateAngleY = lying[k + 1];
+                cube.rotateAngleZ = lying[k + 2];
+            } else {
+                cube.rotateAngleX += distance(cube.rotateAngleX, lying[k]) * part;
+                cube.rotateAngleY += distance(cube.rotateAngleY, lying[k + 1]) * part;
+                cube.rotateAngleZ += distance(cube.rotateAngleZ, lying[k + 2]) * part;
+            }
+            cube.rotationPointX += (lying[k + 3] - cube.rotationPointX) * part;
+            cube.rotationPointY += (lying[k + 4] - cube.rotationPointY) * part;
+            cube.rotationPointZ += (lying[k + 5] - cube.rotationPointZ) * part;
+        }
+        float turn = Math.max(-EntityDragonBase.LYING_HEAD_TURN, Math.min(yaw, EntityDragonBase.LYING_HEAD_TURN)) / 4 * Mth.DEG_TO_RAD * part;
+        float lift = Math.max(-EntityDragonBase.LYING_HEAD_LIFT, Math.min(pitch, 0)) / 4 * Mth.DEG_TO_RAD * part;
+        for (AdvancedModelBox joint : neckParts) {
+            joint.rotateAngleY += turn;
+            joint.rotateAngleX += lift;
+        }
+        float breath = Math.min(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress) / 10, 1);
+        jaw.rotateAngleX = jawX + breath * 0.45F * part;
+        // breathing: slower asleep
+        float speed = entity.isSleeping() ? 0.04F : 0.08F;
+        model.walk(neckParts[0], speed, 0.02F * part, false, 0, 0, ageInTicks, 1);
+        model.walk(neckParts[3], speed, 0.02F * part, true, 0, 0, ageInTicks, 1);
+        model.chainSwing(tailParts, speed, 0.03F * part, -2, ageInTicks, 1);
+        if (entity.isActuallyBreathingFire()) {
+            model.chainFlap(neckParts, 0.7F, 0.05F * part, 2, ageInTicks, 1);
+        }
+    }
+
+    private float[] lyingPose() {
+        AdvancedModelBox[] dead = pose(EnumDragonPoses.DEAD);
+        float[] result = new float[cubes.length * LYING_STRIDE];
+        float body = 0;
+        for (int i = 0, k = 0; i < cubes.length; i++, k += LYING_STRIDE) {
+            AdvancedModelBox cube = cubes[i];
+            AdvancedModelBox to = isHeadOrNeck(cube) || dead[i] == null ? null : dead[i];
+            result[k] = to == null ? cube.defaultRotationX : to.rotateAngleX;
+            result[k + 1] = to == null ? cube.defaultRotationY : to.rotateAngleY;
+            result[k + 2] = to == null ? cube.defaultRotationZ : to.rotateAngleZ;
+            result[k + 3] = to == null ? cube.defaultPositionX : to.rotationPointX;
+            result[k + 4] = to == null ? cube.defaultPositionY : to.rotationPointY;
+            result[k + 5] = to == null ? cube.defaultPositionZ : to.rotationPointZ;
+            if (cube == bodyUpper) {
+                body = result[k];
+            }
+        }
+        float down = lyingNeckAngle() * Mth.DEG_TO_RAD;
+        for (int i = 0, k = 0; i < cubes.length; i++, k += LYING_STRIDE) {
+            for (int joint = 0; joint < neckParts.length; joint++) {
+                if (cubes[i] == neckParts[joint]) {
+                    result[k] = joint == 0 ? down - body : joint == 3 ? -down : 0;
+                    result[k + 1] = 0;
+                    result[k + 2] = 0;
+                }
+            }
+        }
+        return result;
+    }
+
+    private static boolean isHeadOrNeck(AdvancedModelBox cube) {
+        String name = cube.boxName;
+        return name.startsWith("Neck") || name.startsWith("Head") || name.startsWith("Jaw") || name.startsWith("Horn") || name.startsWith("Teeth");
+    }
+
+    /** Degrees the neck of the lying pose goes down from the body so that the chin is just above the ground */
+    protected abstract float lyingNeckAngle();
+
     private void poseDead(T entity, float partialTick) {
         if (entity.modelDeadProgress > 0.0F) {
             // TODO: Figure out what's up with custom poses
@@ -434,7 +531,9 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
                     transitionTo(cube, pose[i], progress, 20, thigh[i]);
                 }
                 if (iceDragon && cube == bodyUpper) {
-                    cube.rotationPointY += 0.35F * Mth.lerp(partialTick, entity.prevModelDeadProgress, entity.modelDeadProgress);
+                    float down = Mth.lerp(partialTick, entity.prevModelDeadProgress, entity.modelDeadProgress);
+                    // killed lying the body is down already
+                    cube.rotationPointY += entity.lieProgress <= 0 ? 0.35F * down : (cube.defaultPositionY + 7 - cube.rotationPointY) * down / 20;
                 }
             }
         }
