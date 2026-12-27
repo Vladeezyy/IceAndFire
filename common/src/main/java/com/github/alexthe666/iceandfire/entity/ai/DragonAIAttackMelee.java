@@ -57,7 +57,7 @@ public class DragonAIAttackMelee extends Goal {
             return false;
         }
 
-        return livingEntity != null && livingEntity.isAlive() && !dragon.isFlying() && !dragon.isHovering();
+        return livingEntity != null && livingEntity.isAlive() && !dragon.isFlying() && !dragon.isHovering() && !dragon.isLyingDown();
     }
 
     @Override

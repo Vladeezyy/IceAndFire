@@ -82,6 +82,10 @@ public class IafDragonDestructionManager {
     }
 
     private static Vec3 eyes(final EntityDragonBase dragon) {
+        if (dragon.isLyingDown()) {
+            // its eyes are on the ground too: a low wall is in the way
+            return dragon.getHeadPosition();
+        }
         return new Vec3(dragon.getX(), dragon.getY() + dragon.getEyeHeight(), dragon.getZ());
     }
 

@@ -187,7 +187,7 @@ public abstract class EntityMutlipartPart extends Entity {
                     renderYawOffset = ((LivingEntity) parent).yBodyRot;
                 }
                 if (isSlowFollow()) {
-                    this.setPos(parent.xo + this.radius * Mth.cos((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)), parent.yo + this.offsetY, parent.zo + this.radius * Mth.sin((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)));
+                    this.setPos(parent.xo + this.radius * Mth.cos((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)), parent.yo + this.getOffsetY(), parent.zo + this.radius * Mth.sin((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)));
                     double d0 = parent.getX() - this.getX();
                     double d1 = parent.getY() - this.getY();
                     double d2 = parent.getZ() - this.getZ();
@@ -196,7 +196,7 @@ public abstract class EntityMutlipartPart extends Entity {
                     this.setYRot(renderYawOffset);
                     this.setPartYaw(getYRot());
                 } else {
-                    this.setPos(parent.getX() + this.radius * Mth.cos((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)), parent.getY() + this.offsetY, parent.getZ() + this.radius * Mth.sin((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)));
+                    this.setPos(parent.getX() + this.radius * Mth.cos((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)), parent.getY() + this.getOffsetY(), parent.getZ() + this.radius * Mth.sin((float) (renderYawOffset * (Math.PI / 180.0F) + this.angleYaw)));
                 }
                 // No markHurt() here: it sent a motion packet for every part every tick to every player tracking it
                 // (200 packets per second per dragon); the position goes with the usual position updates
@@ -213,6 +213,11 @@ public abstract class EntityMutlipartPart extends Entity {
             }
         }
         super.tick();
+    }
+
+    /** How far the part is above its parent now */
+    protected float getOffsetY() {
+        return this.offsetY;
     }
 
     protected boolean isSlowFollow(){
