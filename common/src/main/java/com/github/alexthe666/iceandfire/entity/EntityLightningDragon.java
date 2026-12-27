@@ -229,7 +229,7 @@ public class EntityLightningDragon extends EntityDragonBase {
     @Override
     public void aiStep() {
         super.aiStep();
-        LivingEntity attackTarget = this.getTarget();
+        LivingEntity attackTarget = this.getReachableTarget();
         if (!level().isClientSide() && attackTarget != null) {
             if (this.getBoundingBox().inflate(2.5F + this.getRenderSize() * 0.33F, 2.5F + this.getRenderSize() * 0.33F, 2.5F + this.getRenderSize() * 0.33F).intersects(attackTarget.getBoundingBox())) {
                 doHurtTarget((net.minecraft.server.level.ServerLevel) this.level(), attackTarget);
@@ -551,7 +551,7 @@ public class EntityLightningDragon extends EntityDragonBase {
         float headPosX = (float) (getX() + (xzModSine) * Mth.cos((float) ((yBodyRot + 90) * Math.PI / 180)));
         float headPosY = (float) (getY() + (0.7F + (sitProg * 5F) + hoverProg + deadProg + epicRoarProg + sleepProg + flyProg + pitchY) * getRenderSize() * 0.3F);
         float headPosZ = (float) (getZ() + (xzModSine) * Mth.sin((float) ((yBodyRot + 90) * Math.PI / 180)));
-        return new Vec3(headPosX, headPosY, headPosZ);
+        return this.withLyingHead(headPosX, headPosY, headPosZ);
     }
     */
 }
