@@ -60,7 +60,7 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
     private static final ResourceLocation TEXTURE_DESERT = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_desert_queen.png");
     private static final ResourceLocation TEXTURE_JUNGLE = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_jungle_queen.png");
     private static final EntityDataAccessor<Boolean> HASMADEHOME = SynchedEntityData.defineId(EntityMyrmexQueen.class, EntityDataSerializers.BOOLEAN);
-    /** Seconds outside of her hive without a fight before she is put back into it, and how far from it that still holds */
+    /** Seconds outside of her hive without a fight before she is put back into it, and how far from it (sideways: a hive can lie deep under a mountain) that still holds */
     private static final int SECONDS_OUTSIDE = 30;
     private static final double HOME_DISTANCE = 64;
     private int eggTicks = 0;
@@ -280,7 +280,7 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
     private void returnHome() {
         MyrmexHive hive = this.getHive();
         if (hive == null || !this.canMove() || this.isPassenger() || this.isLeashed() || this.isNoAi() || this.isInHive()
-            || !hive.getCenter().closerToCenterThan(this.position(), HOME_DISTANCE)) {
+            || Mth.lengthSquared(this.getX() - hive.getCenter().getX(), this.getZ() - hive.getCenter().getZ()) > HOME_DISTANCE * HOME_DISTANCE) {
             this.secondsOutside = 0;
             return;
         }

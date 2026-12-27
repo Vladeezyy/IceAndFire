@@ -313,13 +313,21 @@ public class IafDragonLogic {
         dragon.turnLyingHead(target);
         dragon.usingGroundAttack = true;
         // tail, wings and the grab need a standing dragon
-        float reach = 2.5F + dragon.getRenderSize() * 0.33F;
-        boolean near = dragon.getBoundingBox().inflate(reach).intersects(target.getBoundingBox());
+        // the bite where it hurts, else the breath: with a wider reach an ice dragon did neither in between
+        boolean near = dragon.distanceTo(target) < getBiteReach();
         dragon.groundAttack = near || dragon.getDragonStage() < 2 ? IafDragonAttacks.Ground.BITE : IafDragonAttacks.Ground.FIRE;
         if (near && dragon.isBreathingFire()) {
             dragon.setBreathingFire(false);
             dragon.fireTicks = 0;
         }
+        if (near) {
+            dragon.doHurtTarget(target);
+        }
+    }
+
+    /** How far from the target the attacks on the ground hit it. */
+    private double getBiteReach() {
+        return dragon.getRenderSize() * 0.2574 * 2 + 2;
     }
 
     public boolean attackTarget(Entity target, Player ridingPlayer, float damage) {
@@ -498,7 +506,7 @@ public class IafDragonLogic {
         if (dragon.isPlayingAttackAnimation() && dragon.getTarget() != null && dragon.hasLineOfSight(dragon.getTarget())) {
             LivingEntity target = dragon.getTarget();
             final double dist = dragon.distanceTo(target);
-            if (dist < dragon.getRenderSize() * 0.2574 * 2 + 2) {
+            if (dist < getBiteReach()) {
                 if (dragon.getAnimation() == EntityDragonBase.ANIMATION_BITE) {
                     if (dragon.getAnimationTick() > 15 && dragon.getAnimationTick() < 25) {
                         attackTarget(target, ridingPlayer, (int) dragon.getAttribute(Attributes.ATTACK_DAMAGE).getValue());
