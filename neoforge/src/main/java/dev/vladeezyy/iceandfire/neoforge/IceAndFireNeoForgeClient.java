@@ -1,5 +1,6 @@
 package dev.vladeezyy.iceandfire.neoforge;
 
+import com.github.alexthe666.iceandfire.client.gui.IafConfigScreen;
 import com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle;
 import com.github.alexthe666.iceandfire.client.render.IafItemModels;
 import com.github.alexthe666.iceandfire.client.render.IafItemSpecialRenderer;
@@ -12,6 +13,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
@@ -43,6 +45,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 
@@ -50,7 +53,8 @@ import org.jetbrains.annotations.NotNull;
 /** The client side of Ice and Fire on NeoForge: client registrations and the client events posted on {@link IafBus} */
 @Mod(value = IceAndFire.MODID, dist = Dist.CLIENT)
 public final class IceAndFireNeoForgeClient {
-    public IceAndFireNeoForgeClient(IEventBus modBus) {
+    public IceAndFireNeoForgeClient(IEventBus modBus, ModContainer mod) {
+        mod.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> new IafConfigScreen(parent));
         ClientEventIndex.register();
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             IafBus.post(new dev.vladeezyy.iceandfire.bus.FMLClientSetupEvent());
