@@ -3,6 +3,7 @@ package dev.vladeezyy.iceandfire.neoforge;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.IafClientSetup;
 import com.github.alexthe666.iceandfire.client.IafItemRenderers;
+import com.github.alexthe666.iceandfire.client.gui.IafConfigScreen;
 import com.github.alexthe666.iceandfire.client.gui.IafGuiRegistry;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -33,6 +35,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,7 +45,8 @@ import java.util.function.Supplier;
 /** The client side of Ice and Fire on NeoForge: client registrations and the client events posted on {@link IafBus} */
 @Mod(value = IceAndFire.MODID, dist = Dist.CLIENT)
 public final class IceAndFireNeoForgeClient {
-    public IceAndFireNeoForgeClient(IEventBus modBus) {
+    public IceAndFireNeoForgeClient(IEventBus modBus, ModContainer mod) {
+        mod.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> new IafConfigScreen(parent));
         ClientEventIndex.register();
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             IafBus.post(new dev.vladeezyy.iceandfire.bus.FMLClientSetupEvent());

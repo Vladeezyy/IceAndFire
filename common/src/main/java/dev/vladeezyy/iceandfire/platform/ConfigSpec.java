@@ -2,8 +2,11 @@ package dev.vladeezyy.iceandfire.platform;
 
 import org.apache.commons.lang3.tuple.Pair;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -15,6 +18,7 @@ import java.util.function.Supplier;
  */
 public final class ConfigSpec {
     private final List<ConfigValue<?>> values;
+    private Runnable writer = () -> {};
 
     private ConfigSpec(List<ConfigValue<?>> values) {
         this.values = List.copyOf(values);
@@ -24,11 +28,22 @@ public final class ConfigSpec {
         return this.values;
     }
 
+    /** How the loader writes the config file */
+    public void onSave(Runnable writer) {
+        this.writer = writer;
+    }
+
+    /** Writes what {@link ConfigValue#set} changed into the config file */
+    public void save() {
+        this.writer.run();
+    }
+
     public abstract static sealed class ConfigValue<T> implements Supplier<T> permits BooleanValue, IntValue, DoubleValue {
         private final List<String> path;
         private final List<String> comment;
         private final T defaultValue;
         private volatile Supplier<T> source;
+        private volatile Consumer<T> target;
 
         ConfigValue(List<String> path, List<String> comment, T defaultValue) {
             this.path = List.copyOf(path);
@@ -50,9 +65,19 @@ public final class ConfigSpec {
         }
 
         /** Binds the option to the loader's config value */
-        public void bind(Supplier<T> source) {
+        public void bind(Supplier<T> source, Consumer<T> target) {
             this.source = source;
+            this.target = target;
         }
+
+        /** For the config screen: {@link ConfigSpec#save} writes it into the file */
+        public void set(T value) {
+            this.target.accept(value);
+        }
+
+        /** The value of this text, null if it is none for this option or out of its range */
+        @Nullable
+        public abstract T parse(String text);
 
         @Override
         public T get() {
@@ -64,6 +89,11 @@ public final class ConfigSpec {
     public static final class BooleanValue extends ConfigValue<Boolean> {
         BooleanValue(List<String> path, List<String> comment, boolean defaultValue) {
             super(path, comment, defaultValue);
+        }
+
+        @Override
+        public Boolean parse(String text) {
+            return text.equals("true") ? Boolean.TRUE : text.equals("false") ? Boolean.FALSE : null;
         }
     }
 
@@ -84,6 +114,16 @@ public final class ConfigSpec {
         public int max() {
             return this.max;
         }
+
+        @Override
+        public Integer parse(String text) {
+            try {
+                int value = Integer.parseInt(text);
+                return value >= this.min && value <= this.max ? value : null;
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
     }
 
     public static final class DoubleValue extends ConfigValue<Double> {
@@ -102,6 +142,16 @@ public final class ConfigSpec {
 
         public double max() {
             return this.max;
+        }
+
+        @Override
+        public Double parse(String text) {
+            try {
+                double value = Double.parseDouble(text);
+                return value >= this.min && value <= this.max ? value : null;
+            } catch (NumberFormatException e) {
+                return null;
+            }
         }
     }
 

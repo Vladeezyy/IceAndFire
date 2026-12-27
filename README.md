@@ -20,6 +20,16 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
 
 Please report bugs of this port here, not to the original author.
 
+## Settings
+
+All settings can be changed in the game, with a search and a reset for each one:
+
+- NeoForge: Mods, Ice and Fire, Config.
+- Fabric: with [Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) installed, Mods, Ice and Fire, the settings button.
+
+Some need a restart of the game. The screen writes `config/iceandfire-client.toml` and `config/iceandfire-common.toml`; a dedicated
+server goes by its own `iceandfire-common.toml`, edited there.
+
 ## Realistic chains (optional)
 
 Off by default; config, "Realistic Chains". When on:

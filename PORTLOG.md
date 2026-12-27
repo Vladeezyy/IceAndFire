@@ -483,3 +483,16 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
 - Released 2026-12-27: GitHub pre-releases v2.1.13-beta.20+<mc>, CurseForge files (Fabric/NeoForge) 1.21.1 10648598/10648601, 1.21.11 10648613/10648614, 
   26.1.2 10648621/10648623, 26.2 10648628/10648629, 26.3 10648632/10648634, 26.4 and 26.4.1 10648636/10648640.
   Not on Modrinth.
+
+## Unreleased (2026-12-27): settings screen
+
+- `IafConfigScreen` (common): all 148 options of both config files in one list, search by name or comment, reset, tooltip with the
+  comment, range and default. Built from `ConfigHolder`'s specs, a new option shows up by itself. One screen for both loaders instead
+  of NeoForge's own `ConfigurationScreen`: Fabric has none, and that one has no search.
+- Opened by `IConfigScreenFactory` on NeoForge, by Mod Menu on Fabric (`IceAndFireModMenu`, compile only, not a dependency).
+- Edits are kept as text until Done, which is off while a number is wrong. Done sets the values, writes the files and bakes
+  `IafConfig` again; Cancel and Esc drop them. `ConfigSpec.ConfigValue` can be set and `ConfigSpec` saved for that on both loaders.
+- What is read once at start (attributes, world generation...) needs a restart, the screen says so; connected to a server it says
+  that the server's file decides there.
+- Tests: `SCENE_ONLY=config tools/scenetest.sh`, on Fabric with `-Pwith_modmenu`: opens it the way the mod list does, 16 checks and
+  5 pictures. All six versions, both loaders: 0 failed.

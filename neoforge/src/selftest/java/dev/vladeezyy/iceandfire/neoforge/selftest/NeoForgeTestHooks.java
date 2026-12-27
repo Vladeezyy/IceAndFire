@@ -1,6 +1,7 @@
 package dev.vladeezyy.iceandfire.neoforge.selftest;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import com.github.alexthe666.iceandfire.selftest.ConfigScene;
 import com.github.alexthe666.iceandfire.selftest.DevScene;
 import com.github.alexthe666.iceandfire.selftest.NetTest;
 import com.github.alexthe666.iceandfire.selftest.SelfTest;
@@ -8,9 +9,11 @@ import com.github.alexthe666.iceandfire.selftest.StressTest;
 import com.github.alexthe666.iceandfire.selftest.TagDump;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -60,6 +63,10 @@ public final class NeoForgeTestHooks {
     @EventBusSubscriber(modid = IceAndFire.MODID, value = Dist.CLIENT)
     public static final class Client {
         static {
+            ConfigScene.open = parent -> {
+                ModContainer mod = ModList.get().getModContainerById(IceAndFire.MODID).orElseThrow();
+                return IConfigScreenFactory.getForMod(mod.getModInfo()).orElseThrow().createScreen(mod, parent);
+            };
             DevScene.OTHER_MODS = () -> {
                 List<String> mods = new ArrayList<>();
                 ModList.get().forEachModContainer((id, container) -> {
