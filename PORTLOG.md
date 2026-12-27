@@ -467,3 +467,8 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
   `SCENE_COST=0` leaves the cost out).
 - Cost, 30 tied dragons in view, 1.21.1, one client: lying is 0.2-0.3 ms per frame cheaper on NeoForge (4.3-4.4 against 4.6 ms) and
   0.1-0.6 on Fabric (4.1-4.3 against 4.3-4.7), its pose replaces the usual one. Ms per tick the same (3.1-3.6 against 3.2-3.7).
+
+## 2.1.13-beta.20 (2026-12-27, every version)
+
+- Everything of the two "Unreleased" sections above and the myrmex queen (table, #5197).
+- For Minecraft 26.4 there is one release now, `+26.4.1`: the jar loads on 26.4 and 26.4.1.
