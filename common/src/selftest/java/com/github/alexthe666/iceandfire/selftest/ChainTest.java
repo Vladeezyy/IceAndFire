@@ -139,7 +139,7 @@ class ChainTest {
         return wall;
     }
 
-    private static LivingEntity target(ServerLevel level, BlockPos pos) {
+    static LivingEntity target(ServerLevel level, BlockPos pos) {
         Mob target = EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         target.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
         target.setNoAi(true);

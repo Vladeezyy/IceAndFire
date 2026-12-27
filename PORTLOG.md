@@ -429,3 +429,16 @@ Not checked / open:
   knot in another chunk could be lost with a restart, and was not drawn after the knot left the client's view and came back.
 - `RenderChain.renderHanging`: a parabola of up to 10 segments (3 beyond 32 blocks), clamped to the ground line.
 - Tests: `ChainTest` (self-test), `SCENE_ONLY=chains tools/scenetest.sh` (pictures, the click, FPS and tick time).
+
+## Unreleased (2026-12-27): tied dragons lie down
+
+- Option `tiedDragonsLieDown`, off by default. `IafDragonLogic.updateLyingDown` (server, every 5 ticks) sets the synced flag
+  `LYING_DOWN`; both sides count `lieProgress` from it. `isHeldDown()` is true with either of the two options.
+- Behaviour: `canMove()` is false, but the target stays; the body never turns (`lookAt`, `tickHeadTurn`), the head up to 50 degrees
+  to a side and 35 up. Attacks: bite when near, else breath, only at targets within 65 degrees of the front.
+- Pose: `DragonTabulaModelAnimator.poseLying`: body, wings, legs and tail of the mod's own dead pose, the neck stretched out just above
+  the ground (`lyingNeckAngle`, one number per kind). `EntityDragonBase.lyingHeadPosition` finds the mouth of that pose by the same
+  bends, so the breath starts there: change them together. `LyingScene` compares the two.
+- The hitboxes go down with it, the box of the head follows the mouth. The ray of the breath starts at the mouth, not at eye height.
+- Tests: `LyingTest` (self-test), `SCENE_ONLY=lying tools/scenetest.sh` (pictures, mouth against breath, FPS and tick time;
+  `SCENE_COST=0` leaves the cost out).
