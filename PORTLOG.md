@@ -480,3 +480,6 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
   dragons (3 kinds, 30/60/110 days, target 4-12 blocks away): each living one with the target in front of it attacked.
 - `dragons alive` that failed once before beta.19: the dragons of that scene fight, the lightning dragon killed the ice dragon. Killed by
   another mob counts as fine now, gone or dead by itself does not.
+- Released 2026-12-27: GitHub pre-releases v2.1.13-beta.20+<mc>, CurseForge files (Fabric/NeoForge) 1.21.1 10648598/10648601, 1.21.11 10648613/10648614, 
+  26.1.2 10648621/10648623, 26.2 10648628/10648629, 26.3 10648632/10648634, 26.4 and 26.4.1 10648636/10648640.
+  Not on Modrinth.
