@@ -1,6 +1,7 @@
 package dev.vladeezyy.iceandfire.fabric.selftest;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import com.github.alexthe666.iceandfire.selftest.ConfigScene;
 import com.github.alexthe666.iceandfire.selftest.DevScene;
 import com.github.alexthe666.iceandfire.selftest.NetTest;
 import net.fabricmc.api.ClientModInitializer;
@@ -14,6 +15,9 @@ import java.util.List;
 public final class FabricTestHooksClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        if (FabricLoader.getInstance().isModLoaded("modmenu")) {
+            ConfigScene.open = parent -> com.terraformersmc.modmenu.ModMenu.getConfigScreen(IceAndFire.MODID, parent);
+        }
         DevScene.OTHER_MODS = () -> {
             List<String> mods = new ArrayList<>();
             FabricLoader.getInstance().getAllMods().forEach(mod -> {

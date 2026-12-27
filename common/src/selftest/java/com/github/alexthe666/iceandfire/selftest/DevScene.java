@@ -59,6 +59,7 @@ public final class DevScene {
     /** SCENE_ONLY=thaumaturge (NeoForge, -Pwith_thaumaturge): only the setup and the Thaumaturge tooltips (ThaumaturgeScene) */
     private static final boolean THAUMATURGE_ONLY = "thaumaturge".equals(System.getenv("SCENE_ONLY"));
     private static boolean registeringThaumaturge;
+    private static boolean registeringConfig;
     private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
     /** The close-ups start at tick 800, one creature every 30 ticks; END leaves room for 40 of them. */
     private static final int END = 800 + 40 * 30;
@@ -84,6 +85,14 @@ public final class DevScene {
                 mc.stop();
             });
             registeringThaumaturge = false;
+        }
+        if (ConfigScene.ONLY) {
+            registeringConfig = true;
+            at(ConfigScene.steps(60), mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+            registeringConfig = false;
         }
         at(40, mc -> server(mc, DevScene::setup));
         at(45, mc -> mc.options.hideGui = true);
@@ -848,7 +857,7 @@ public final class DevScene {
     }
 
     static void at(int t, Consumer<Minecraft> action) {
-        if ((HYDRA_ONLY || CHAINS_ONLY) && t > 60 && !registeringHydra || THAUMATURGE_ONLY && !registeringThaumaturge) {
+        if ((HYDRA_ONLY || CHAINS_ONLY) && t > 60 && !registeringHydra || THAUMATURGE_ONLY && !registeringThaumaturge || ConfigScene.ONLY && !registeringConfig) {
             return;
         }
         STEPS.add(Pair.of(t, action));
