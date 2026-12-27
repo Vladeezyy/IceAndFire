@@ -102,12 +102,13 @@ public class SelfTest {
                 tick--;
                 return;
             }
-            if (ChainTest.hold(tick, level)) {
+            if (ChainTest.hold(tick, level) || LyingTest.hold(tick, level)) {
                 tick--;
                 return;
             }
             CaveCheck.onTick(tick, level);
             ChainTest.onTick(tick, level);
+            LyingTest.onTick(tick, level);
             switch (tick) {
                 case 20 -> registries(server);
                 case 30 -> groundBlastChunks(level, true);

@@ -22,4 +22,8 @@ public class IceDragonTabulaModelAnimator extends DragonTabulaModelAnimator<Enti
         return DragonAnimationsLibrary.getModel(pose, EnumDragonModelTypes.ICE_DRAGON_MODEL);
     }
 
+    @Override
+    protected float lyingNeckAngle() {
+        return 1.2F;
+    }
 }
