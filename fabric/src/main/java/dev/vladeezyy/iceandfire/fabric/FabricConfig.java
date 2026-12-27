@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import dev.vladeezyy.iceandfire.platform.ConfigSpec;
@@ -16,7 +17,8 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * config/iceandfire-common.toml and iceandfire-client.toml on Fabric, the same files and layout NeoForge writes: read once at start
- * (what is missing or out of range gets its default), then written back with every option (from Natura's port).
+ * (what is missing or out of range gets its default), then written back with every option (from Natura's port),
+ * and again by the config screen.
  */
 final class FabricConfig {
     private FabricConfig() {}
@@ -32,40 +34,19 @@ final class FabricConfig {
             }
         }
         for (ConfigSpec.ConfigValue<?> value : spec.values()) {
-            String raw = read.get(String.join(".", value.path()));
-            if (value instanceof ConfigSpec.BooleanValue bool) {
-                boolean result = raw == null ? bool.defaultValue() : raw.equals("true") || (!raw.equals("false") && bool.defaultValue());
-                bool.bind(() -> result);
-            } else if (value instanceof ConfigSpec.IntValue integer) {
-                int result = integer.defaultValue();
-                if (raw != null) {
-                    try {
-                        int parsed = Integer.parseInt(raw);
-                        if (parsed >= integer.min() && parsed <= integer.max()) {
-                            result = parsed;
-                        }
-                    } catch (NumberFormatException ignored) {
-                        // the default
-                    }
-                }
-                int bound = result;
-                integer.bind(() -> bound);
-            } else if (value instanceof ConfigSpec.DoubleValue number) {
-                double result = number.defaultValue();
-                if (raw != null) {
-                    try {
-                        double parsed = Double.parseDouble(raw);
-                        if (parsed >= number.min() && parsed <= number.max()) {
-                            result = parsed;
-                        }
-                    } catch (NumberFormatException ignored) {
-                        // the default
-                    }
-                }
-                double bound = result;
-                number.bind(() -> bound);
-            }
+            bind(value, read.get(String.join(".", value.path())));
         }
+        spec.onSave(() -> save(spec, file));
+        spec.save();
+    }
+
+    private static <T> void bind(ConfigSpec.ConfigValue<T> value, String raw) {
+        T parsed = raw == null ? null : value.parse(raw);
+        AtomicReference<T> current = new AtomicReference<>(parsed == null ? value.defaultValue() : parsed);
+        value.bind(current::get, current::set);
+    }
+
+    private static void save(ConfigSpec spec, Path file) {
         try {
             Files.write(file, write(spec), StandardCharsets.UTF_8);
         } catch (IOException e) {

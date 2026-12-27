@@ -15,13 +15,19 @@ final class NeoForgeConfig {
             }
             builder.translation(value.path().getLast());
             if (value instanceof ConfigSpec.BooleanValue bool) {
-                bool.bind(builder.define(value.path(), (boolean) bool.defaultValue()));
+                bind(bool, builder.define(value.path(), (boolean) bool.defaultValue()));
             } else if (value instanceof ConfigSpec.IntValue integer) {
-                integer.bind(builder.defineInRange(value.path(), (int) integer.defaultValue(), integer.min(), integer.max()));
+                bind(integer, builder.defineInRange(value.path(), (int) integer.defaultValue(), integer.min(), integer.max()));
             } else if (value instanceof ConfigSpec.DoubleValue number) {
-                number.bind(builder.defineInRange(value.path(), (double) number.defaultValue(), number.min(), number.max()));
+                bind(number, builder.defineInRange(value.path(), (double) number.defaultValue(), number.min(), number.max()));
             }
         }
-        return builder.build();
+        ModConfigSpec built = builder.build();
+        spec.onSave(built::save);
+        return built;
+    }
+
+    private static <T> void bind(ConfigSpec.ConfigValue<T> value, ModConfigSpec.ConfigValue<T> bound) {
+        value.bind(bound, bound::set);
     }
 }

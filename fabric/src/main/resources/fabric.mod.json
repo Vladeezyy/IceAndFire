@@ -15,6 +15,7 @@
   "entrypoints": {
     "main": ["dev.vladeezyy.iceandfire.fabric.IceAndFireFabric"],
     "client": ["dev.vladeezyy.iceandfire.fabric.IceAndFireFabricClient"],
+    "modmenu": ["dev.vladeezyy.iceandfire.fabric.IceAndFireModMenu"],
     "jei_mod_plugin": ["com.github.alexthe666.iceandfire.compat.jei.IceAndFireJEIPlugin"]
   },
   "mixins": ["iceandfire.fabric.mixins.json", "iceandfire.mixins.json"],
@@ -25,5 +26,8 @@
     "rampart": ">=1.1.0",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
