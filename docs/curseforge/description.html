@@ -1,0 +1,59 @@
+<h1>Ice and Fire: Unofficial Port</h1>
+<p><em>Dragons, sea serpents, myrmex hives and the dread undead, on NeoForge and Fabric.</em></p>
+<p><a href="https://discord.gg/FPCQumm8kn"><img src="https://media.forgecdn.net/attachments/description/1749029/description_3ef98692-3b52-4a16-a5a9-e813c340b66c.png" alt="Chat with us on Discord" width="183"></a> <a href="https://github.com/Vladeezyy/IceAndFire/issues"><img src="https://media.forgecdn.net/attachments/description/1749029/description_0b82f05b-7b80-44c0-b947-a700384291af.png" alt="Report a bug" width="203"></a></p>
+<h2>📜 Original mod</h2>
+<p>This is an unofficial port of <a href="https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons">Ice and Fire: Dragons</a> 2.1.13 by <strong>Alexthe666</strong> and <strong>TheBv</strong> for Forge 1.20.1. Source of the original: <a href="https://github.com/AlexModGuy/Ice_and_Fire">github.com/AlexModGuy/Ice_and_Fire</a>, LGPL-3.0; the port has the same license. All content, art, sounds and ideas are theirs. Please report bugs of this port in <a href="https://github.com/Vladeezyy/IceAndFire/issues">our issue tracker</a>, not to the original authors.</p>
+<h3>How this port differs from the original</h3>
+<ul>
+<li><strong>Platforms:</strong> NeoForge and Fabric for Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1. The original is for Forge 1.20.1.</li>
+<li><strong>Same content:</strong> every dragon, creature, item, block and structure of 2.1.13. Worlds and items of the 1.20.1 version are upgraded.</li>
+<li><strong>Rampart instead of Citadel:</strong> our open library with the model and animation code the mod needs.</li>
+<li><strong>Bugs of the original fixed:</strong> crashes, network exploits, stuck creatures and needless network traffic. See the list below.</li>
+<li><strong>New options, off by default:</strong> chains that hang and can be fastened to the ground, and tied dragons that lie down.</li>
+</ul>
+<p><strong>This is a beta.</strong> Back up your world before you add the mod or update it.</p>
+<h2>About the mod</h2>
+<p>Ice and Fire brings the creatures of myth into Minecraft. Find dragons in their caves and roosts, raise one from an egg, dress it in armor and ride it into battle. Forge dragonsteel from what slain dragons leave behind, and record every creature you meet in the bestiary.</p>
+<h2>Screenshots</h2>
+<p><img src="images/dragon-rider.jpg" alt="Riding a fire dragon over a snowy peak" width="410"> <img src="images/dragon-duel.jpg" alt="An ice dragon and a fire dragon fight in the sky" width="410"></p>
+<p><img src="images/sea-serpent.jpg" alt="A sea serpent leaps out of the ocean" width="410"> <img src="images/cyclops.jpg" alt="A cyclops in front of a gorgon temple" width="410"></p>
+<p><em>Taken in game with Complementary Reimagined shaders, which are not part of the mod.</em></p>
+<h2>What is inside</h2>
+<ul>
+<li><strong>Dragons:</strong> fire, ice and lightning, with five growth stages. Wild ones guard hoards in caves and roosts; tamed ones fight for you and carry you.</li>
+<li><strong>Creatures:</strong> sea serpents, hydras, cyclopes, gorgons, hippogryphs, amphitheres, hippocampi, pixies, sirens, trolls, death worms, cockatrices, Stymphalian birds, ghosts and the dread undead.</li>
+<li><strong>Myrmex hives</strong> with workers, soldiers, sentinels, royals and a queen.</li>
+<li><strong>Gear:</strong> dragon scale armor, dragonsteel, dragon bone weapons, armor for your dragons and the dragon forge.</li>
+<li><strong>Structures:</strong> gorgon temples, graveyards and mausoleums.</li>
+</ul>
+<h2>Bugs of the original fixed here</h2>
+<ul>
+<li><strong>Crashes:</strong> features and structures at the world border (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5335">#5335</a>, <a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5592">#5592</a>), the entity data cache (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5495">#5495</a>), the death of a myrmex swarmer.</li>
+<li><strong>Dragons:</strong> "UUID of added entity already exists" flooding the log (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5089">#5089</a>, <a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5360">#5360</a>), the dragon horn ignoring clicks on dragon parts (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5196">#5196</a>), the twitching head of flying lightning dragons (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/4768">#4768</a>).</li>
+<li><strong>Network:</strong> about 200 needless packets per second from every dragon, a likely cause of riding lag on servers (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5192">#5192</a>, <a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5208">#5208</a>), and requests that let a client damage any entity nearby or rewrite any hive.</li>
+<li><strong>Creatures:</strong> hippogryphs and griffins stuck in the air (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5064">#5064</a>, <a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5251">#5251</a>), amphitheres sitting in the air after the rider gets off (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5157">#5157</a>), the myrmex queen leaving her hive (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5197">#5197</a>, <a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/4297">#4297</a>).</li>
+<li><strong>World:</strong> graveyards and mausoleums on oceans (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5146">#5146</a>), the "dangerous worldgen distance from spawn" setting being ignored (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/4398">#4398</a>).</li>
+<li><strong>Look:</strong> skin showing through helmets (<a href="https://github.com/AlexModGuy/Ice_and_Fire/issues/5112">#5112</a>), bestiary entries that could not be read, myrmex staff buttons that were never drawn.</li>
+</ul>
+<p>The full list is in the <a href="https://github.com/Vladeezyy/IceAndFire#readme">README</a>.</p>
+<h2>Versions and requirements</h2>
+<p>Download the file for your Minecraft version and loader. The mod is needed on both the client and the server. <strong><a href="https://www.curseforge.com/minecraft/mc-mods/rampart">Rampart</a> 1.1.0+</strong> for the same Minecraft version and loader is required everywhere; Fabric also needs <strong><a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api">Fabric API</a></strong>.</p>
+<ul>
+<li><strong>26.4, 26.4.1:</strong> NeoForge 26.4.0.34-beta+, or Fabric Loader 0.20.1+ with Fabric API 0.169.4+</li>
+<li><strong>26.3:</strong> NeoForge 26.3.0.99+, or Fabric API 0.165.0+</li>
+<li><strong>26.2:</strong> NeoForge 26.2.0.93+, or Fabric API 0.161.0+</li>
+<li><strong>26.1.2:</strong> NeoForge 26.1.2.121+, or Fabric API 0.155.3+</li>
+<li><strong>1.21.11:</strong> NeoForge 21.11.48+, or Fabric API 0.141.6+</li>
+<li><strong>1.21.1:</strong> NeoForge 21.1.197+, or Fabric Loader 0.16.14+ with Fabric API 0.116.17+</li>
+</ul>
+<h2>Compatibility</h2>
+<ul>
+<li><a href="https://www.curseforge.com/minecraft/mc-mods/jei">JEI</a> is optional and shows the dragon forge recipes.</li>
+<li>Checked together with Sodium, Iris, Lithium, FerriteCore, Jade and EntityCulling on every version.</li>
+<li>With <a href="https://www.curseforge.com/projects/1628024">Thaumaturge</a> (NeoForge 1.21.1 and 26.1.2) the items and creatures have aspects, two of them new.</li>
+</ul>
+<h2>Links and license</h2>
+<ul>
+<li>Source code and releases: <a href="https://github.com/Vladeezyy/IceAndFire">github.com/Vladeezyy/IceAndFire</a></li>
+<li>LGPL-3.0-only, like the original. Original code and assets © Alexthe666 and contributors.</li>
+</ul>
