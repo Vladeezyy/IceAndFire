@@ -1,5 +1,10 @@
 # Ice and Fire for NeoForge and Fabric (Minecraft 1.21.1 – 26.4)
 
+<p>
+  <a href="https://discord.gg/FPCQumm8kn"><img src="docs/discord.png" alt="Chat with us on Discord" height="56"></a>
+  <a href="https://github.com/Vladeezyy/IceAndFire/issues"><img src="docs/report-a-bug.png" alt="Report a bug" height="56"></a>
+</p>
+
 Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) by Alexthe666 and TheBv
 (version 2.1.13, Forge 1.20.1) to NeoForge and Fabric. Beta.
 
