@@ -190,7 +190,9 @@ class LyingTest {
     private static void frontCheck(Case c) {
         float size = c.dragon.getRenderSize() / 3;
         SelfTest.check(c.name + " dragon lies where it is", c.moved < 0.3 && c.turned < 1 && c.flew == 0, String.format("moved %.2f, turned %.1f, flew %d", c.moved, c.turned, c.flew));
-        SelfTest.check(c.name + " dragon breathes at what is in front of it", c.breath > 20 && c.target.getHealth() < c.healthFront - 15, c.breath + " ticks, health " + c.healthFront + " to " + c.target.getHealth());
+        SelfTest.check(c.name + " dragon breathes at what is in front of it", c.breath > 20 && c.target.getHealth() < c.healthFront - 15, c.breath + " ticks, health " + c.healthFront + " to " + c.target.getHealth()
+                + (c.breath > 20 ? "" : ", sleeping " + c.dragon.isSleeping() + ", target " + c.dragon.getTarget() + ", in front " + c.dragon.isInFrontOfLying(c.target) + ", attack " + c.dragon.groundAttack
+                + ", breathing " + c.dragon.isBreathingFire() + ", sees it " + c.dragon.hasLineOfSight(c.target) + ", animation tick " + c.dragon.getAnimationTick()));
         SelfTest.check(c.name + " dragon breathes from the ground", c.mouthLow > 0 && c.mouthHigh < 0.35 * size && c.mouthNear > 1.6 * size, String.format("mouth %.2f to %.2f high, %.2f away, size %.2f", c.mouthLow, c.mouthHigh, c.mouthNear, size));
         c.target.setPos(c.middle.getX() + 14.5, c.middle.getY(), c.middle.getZ() + 0.5);
     }
