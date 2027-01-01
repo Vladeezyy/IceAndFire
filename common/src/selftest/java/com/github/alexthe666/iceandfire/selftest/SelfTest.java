@@ -106,11 +106,12 @@ public class SelfTest {
                 tick--;
                 return;
             }
-            if (ChainTest.hold(tick, level) || LyingTest.hold(tick, level)) {
+            if (RandomTickCheck.hold(tick, level) || ChainTest.hold(tick, level) || LyingTest.hold(tick, level)) {
                 tick--;
                 return;
             }
             CaveCheck.onTick(tick, level);
+            RandomTickCheck.onTick(tick, level);
             ChainTest.onTick(tick, level);
             LyingTest.onTick(tick, level);
             switch (tick) {
