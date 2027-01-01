@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -56,25 +55,24 @@ public class BlockCharedPath extends net.minecraft.world.level.block.PathBlock {
         };
     }
 
+    // a solid block was put on it: pressed to dirt that turns back as the path would have
     @Override
     public void tick(@NotNull BlockState state, @NotNull ServerLevel worldIn, @NotNull BlockPos pos, @NotNull RandomSource rand) {
-        super.tick(state, worldIn, pos, rand);
-        if (!worldIn.isClientSide()) {
-            if (!worldIn.hasChunksAt(pos.offset(-3, -3, -3), pos.offset(3, 3, 3)))
-                return;
-            if (state.getValue(REVERTS) && rand.nextInt(3) == 0) {
-                worldIn.setBlockAndUpdate(pos, Blocks.DIRT_PATH.defaultBlockState());
-            }
+        if (!state.canSurvive(worldIn, pos)) {
+            worldIn.setBlockAndUpdate(pos, getSmushedState(dragonType).setValue(BlockReturningState.REVERTS, state.getValue(REVERTS)));
         }
-        if (worldIn.getBlockState(pos.above()).isSolid()) {
-            worldIn.setBlockAndUpdate(pos, getSmushedState(dragonType));
-        }
-        updateBlockState(worldIn, pos);
     }
 
-    private void updateBlockState(Level worldIn, BlockPos pos) {
-        if (worldIn.getBlockState(pos.above()).isSolid()) {
-            worldIn.setBlockAndUpdate(pos, getSmushedState(dragonType));
+    // only what a dragon has burned, frozen or charged turns back: the others need no random ticks
+    @Override
+    protected boolean isRandomlyTicking(@NotNull BlockState state) {
+        return state.getValue(REVERTS);
+    }
+
+    @Override
+    public void randomTick(@NotNull BlockState state, @NotNull ServerLevel worldIn, @NotNull BlockPos pos, @NotNull RandomSource rand) {
+        if (state.getValue(REVERTS) && rand.nextInt(3) == 0) {
+            worldIn.setBlockAndUpdate(pos, Blocks.DIRT_PATH.defaultBlockState());
         }
     }
 
