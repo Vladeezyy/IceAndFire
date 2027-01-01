@@ -59,15 +59,17 @@ public class BlockReturningState extends Block {
         this.registerDefaultState(this.stateDefinition.any().setValue(REVERTS, Boolean.FALSE));
     }
 
-    // FIXME :: Unused because isRandomlyTicking is not used -> The chunk check might be a performance problem anyway (and potentially not needed)
+    // only what a dragon has burned, frozen or charged turns back: the others need no random ticks
     @Override
-    public void tick(@NotNull BlockState state, ServerLevel worldIn, @NotNull BlockPos pos, @NotNull RandomSource rand) {
-        if (!worldIn.isClientSide()) {
-            if (!worldIn.hasChunksAt(pos.offset(-3, -3, -3), pos.offset(3, 3, 3)))
-                return;
-            if (state.getValue(REVERTS) && rand.nextInt(3) == 0) {
-                worldIn.setBlockAndUpdate(pos, returnState);
-            }
+    protected boolean isRandomlyTicking(@NotNull BlockState state) {
+        return state.getValue(REVERTS);
+    }
+
+    // not tick: Minecraft's randomTick does not call it any more
+    @Override
+    public void randomTick(@NotNull BlockState state, @NotNull ServerLevel worldIn, @NotNull BlockPos pos, @NotNull RandomSource rand) {
+        if (state.getValue(REVERTS) && rand.nextInt(3) == 0) {
+            worldIn.setBlockAndUpdate(pos, returnState);
         }
     }
 
