@@ -81,6 +81,19 @@ Collected from open issues of `AlexModGuy/Ice_and_Fire` (sorted by reactions and
 - Charges (dragon fire, hydra breath, pixie, bubbles) keep their own `xPower/yPower/zPower` fields:
   `AbstractHurtingProjectile` lost them in 1.20.5, their tick never used the vanilla acceleration.
 
+## Unreleased (2027-01-01, every version): blocks that did nothing by random ticks
+
+- CurseForge report 2027-01-01 (FruSttik): no ghosts on graveyard soil. `BlockBehaviour.randomTick` called `tick` in the
+  original's 1.20.1 and is empty now, and five block classes had their random tick code in `tick`. Moved to `randomTick`:
+  - `BlockGraveyardSoil`: ghosts at night;
+  - `BlockReturningState`, `BlockFallingReturningState`, `BlockCharedPath`: ground burned, frozen or charged by a dragon turns
+    back. Blocks without `revert` (placed by players, scriber houses) no longer take random ticks at all;
+  - `BlockMyrmexBiolight`: breaks without support.
+- A burned dirt path pressed by a solid block became burned dirt for good: the dirt now keeps the path's `revert`.
+- Test: `RandomTickCheck` in the self-test, four checks with the game's own `tickChunk`.
+- Tested: the self-test on both loaders of all six versions, 127-135 checks. Open: in one of 16 runs (26.4 NeoForge) the lying
+  ice dragon never breathed at its target ("0 ticks"); not repeated, cause unknown. The check now prints the dragon's state.
+
 ## Unreleased (2026-12-24): ridden dragons, code audit
 
 - CurseForge report 2026-12-24 (ash_m0use): a dragon does not take off with a rider, or flies straight on and cannot be
