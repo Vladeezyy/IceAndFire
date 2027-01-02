@@ -509,3 +509,9 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
   that the server's file decides there.
 - Tests: `SCENE_ONLY=config tools/scenetest.sh`, on Fabric with `-Pwith_modmenu`: opens it the way the mod list does, 16 checks and
   5 pictures. All six versions, both loaders: 0 failed.
+
+## 2.1.13-beta.21 (2027-01-02, every version)
+
+- The settings screen and the random ticks (the two "Unreleased" sections of 2026-12-27 and 2027-01-01).
+- 26.3 only, #14: with Improved Transparency the game crashed when a ghost or a cracked stone statue was drawn, their render types had
+  no pipelines for that mode. Now they have (`IafRenderType`), checked by the client scene `OitScene` (commit 430b3e7d).
