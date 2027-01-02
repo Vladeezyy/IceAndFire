@@ -10,6 +10,7 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -28,38 +29,45 @@ public final class IafRenderType {
     private static final Identifier STONE_TEXTURE = Identifier.parse("textures/block/stone.png");
 
     /** The vanilla entity pipeline (cutout, no cull, per-face lighting) with the uniforms of vanilla's entity snippet */
-    private static RenderPipeline.Builder entity(String location) {
-        // 26.2: vanilla's entity_cutout (bind group layouts in its order: globals, matrices, fog, lighting, samplers)
-        return RenderPipeline.builder()
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            .withBindGroupLayout(BindGroupLayouts.FOG)
-            .withLocation(id(location))
-            .withVertexShader("core/entity")
-            .withFragmentShader("core/entity")
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withBindGroupLayout(BindGroupLayouts.LIGHTING)
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
-            .withVertexBinding(0, DefaultVertexFormat.ENTITY)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-            .withShaderDefine("PER_FACE_LIGHTING")
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
-            .withCull(false)
-            .withColorTargetState(ColorTargetState.DEFAULT);
-    }
+    // 26.2: vanilla's entity_cutout (bind group layouts in its order: globals, matrices, fog, lighting, samplers)
+    private static final RenderPipeline.Snippet ENTITY_SNIPPET = RenderPipeline.builder()
+        .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+        .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+        .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+        .withBindGroupLayout(BindGroupLayouts.FOG)
+        .withVertexShader("core/entity")
+        .withFragmentShader("core/entity")
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+        .withBindGroupLayout(BindGroupLayouts.LIGHTING)
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+        .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+        .withShaderDefine("PER_FACE_LIGHTING")
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+        .withCull(false)
+        .buildSnippet();
 
     /** The ghost: premultiplied blending (ONE, ONE_MINUS_SRC_ALPHA) as the original's ghost transparency */
-    private static final RenderPipeline GHOST_PIPELINE = entity("pipeline/ghost")
+    private static final RenderPipeline GHOST_PIPELINE = RenderPipeline.builder(ENTITY_SNIPPET)
+        .withLocation(id("pipeline/ghost"))
         // its own blending only: a second withColorTargetState(DEFAULT) after it (26.3 port) drew the ghost opaque
         .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA, BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA)))
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .build();
+    /** What the ghost is drawn with when "Improved Transparency" is on: a type that blends and has none crashes the game (#14) */
+    private static final OitPipelineSet OIT_GHOST = OitPipelineSet.builder(IceAndFire.MODID + "/ghost", RenderPipeline.builder(ENTITY_SNIPPET)).build();
+    private static final DepthStencilState ON_THE_STATUE = new DepthStencilState(CompareOp.EQUAL, false);
     /** The crack overlay of a stone statue: translucent, only where the statue already is (equal depth) */
-    private static final RenderPipeline STONE_CRACK_PIPELINE = entity("pipeline/stone_crack")
+    private static final RenderPipeline STONE_CRACK_PIPELINE = RenderPipeline.builder(ENTITY_SNIPPET)
+        .withLocation(id("pipeline/stone_crack"))
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false))
+        .withDepthStencilState(ON_THE_STATUE)
+        .build();
+    private static final OitPipelineSet OIT_STONE_CRACK = OitPipelineSet.builder(IceAndFire.MODID + "/stone_crack", RenderPipeline.builder(ENTITY_SNIPPET))
+        .withDepthBoundsModifier(pass -> pass.withDepthStencilState(ON_THE_STATUE))
+        .withTransmittanceModifier(pass -> pass.withDepthStencilState(ON_THE_STATUE))
+        .withAccumulateModifier(pass -> pass.withDepthStencilState(ON_THE_STATUE))
         .build();
     /** The Dreadlands portal: assets/iceandfire/shaders/core/rendertype_dread_portal.* (5 layers as the original) */
     private static final RenderPipeline DREAD_PORTAL_PIPELINE = RenderPipeline.builder()
@@ -85,9 +93,9 @@ public final class IafRenderType {
         .createRenderSetup());
 
     private static final Function<Identifier, RenderType> GHOST = Util.memoize(texture -> RenderType.create("ghost_iaf",
-        RenderSetup.builder(GHOST_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+        RenderSetup.builder(GHOST_PIPELINE).setOitPipelines(OIT_GHOST).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
     private static final Function<Identifier, RenderType> STONE_CRACK = Util.memoize(texture -> RenderType.create("stone_entity_type_crack",
-        RenderSetup.builder(STONE_CRACK_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+        RenderSetup.builder(STONE_CRACK_PIPELINE).setOitPipelines(OIT_STONE_CRACK).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
 
     private IafRenderType() {
     }

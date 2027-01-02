@@ -58,8 +58,8 @@ public final class DevScene {
     private static final List<Integer> FPS = new ArrayList<>();
     private static boolean registeringHydra;
     private static boolean registeringConfig;
-    /** SCENE_ONLY=chains or lying: only the setup, the stage and ChainScene or LyingScene */
-    private static final boolean CHAINS_ONLY = "chains".equals(System.getenv("SCENE_ONLY")) || LyingScene.ONLY;
+    /** SCENE_ONLY=chains, lying or oit: only the setup, the stage and ChainScene, LyingScene or OitScene */
+    private static final boolean CHAINS_ONLY = "chains".equals(System.getenv("SCENE_ONLY")) || LyingScene.ONLY || OitScene.ONLY;
     private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
     /** The close-ups start at tick 800, one creature every 30 ticks; END leaves room for 40 of them. */
     private static final int END = 800 + 40 * 30;
@@ -129,7 +129,7 @@ public final class DevScene {
         }
         if (CHAINS_ONLY) {
             registeringHydra = true;
-            at(LyingScene.ONLY ? LyingScene.steps(120) : ChainScene.steps(120), mc -> {
+            at(OitScene.ONLY ? OitScene.steps(120) : LyingScene.ONLY ? LyingScene.steps(120) : ChainScene.steps(120), mc -> {
                 IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
                 mc.stop();
             });
