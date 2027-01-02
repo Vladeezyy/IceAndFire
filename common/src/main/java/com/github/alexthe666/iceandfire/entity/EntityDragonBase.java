@@ -2858,31 +2858,21 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         }
         final float epicRoarProg = this.getAnimation() == ANIMATION_EPIC_ROAR ? tick * 0.1F : 0;
         final float sleepProg = this.sleepProgress * -0.025F;
-        float pitchMulti = 0F;
-        float pitchAdjustment = 0F;
-        float pitchMinus = 0F;
-        final float dragonPitch = -getDragonPitch();
-        if (this.isFlying() || this.isHovering()) {
-            pitchMulti = Mth.sin((float) Math.toRadians(dragonPitch));
-            pitchAdjustment = 1.2F;
-            pitchMulti *= 2.1F * Math.abs(dragonPitch) / 90;
-            if (pitchMulti > 0) {
-                pitchMulti *= 1.5F - pitchMulti * 0.5F;
-            }
-            if (pitchMulti < 0) {
-                pitchMulti *= 1.3F - pitchMulti * 0.1F;
-            }
-            pitchMinus = 0.3F * Math.abs(dragonPitch / 90);
-            if (dragonPitch >= 0) {
-                pitchAdjustment = 0.6F * Math.abs(dragonPitch / 90);
-                pitchMinus = 0.95F * Math.abs(dragonPitch / 90);
-            }
-        }
-        final float flightXz = 1.0F + flyProg + hoverProg;
-        final float xzMod = (1.7F * getRenderSize() * 0.3F * flightXz) + getRenderSize() * (0.3F * Mth.sin((float) ((dragonPitch + 90) * Math.PI / 180)) * pitchAdjustment - pitchMinus - hoverProg * 0.45F);
-        final float headPosX = (float) (getX() + (xzMod) * Mth.cos((float) ((getYRot() + 90) * Math.PI / 180)));
-        final float headPosY = (float) (getY() + (0.7F + sitProg + hoverProg + deadProg + epicRoarProg + sleepProg + flyProg + pitchMulti) * getRenderSize() * 0.3F);
-        final float headPosZ = (float) (getZ() + (xzMod) * Mth.sin((float) ((getYRot() + 90) * Math.PI / 180)));
+        // Level: how far in front of the feet and how high. In the air the neck is stretched out further (measured on the
+        // models, FlightScene); the original had only the height right there
+        final float air = Math.min((this.flyProgress + this.hoverProgress) / 20.0F, 1.0F);
+        final float scale = getRenderSize() / 3;
+        final float front = (1.53F + 0.33F * air) * scale;
+        final float up = (0.7F + sitProg + hoverProg + deadProg + epicRoarProg + sleepProg + flyProg) * 0.9F * scale;
+        // The renderer turns the whole dragon by its pitch around the feet, so the mouth goes with it. The original moved it by
+        // less: diving the breath started above the head, climbing below it
+        final float pitch = -getDragonPitch() * Mth.DEG_TO_RAD;
+        final float flat = front * Mth.cos(pitch) - up * Mth.sin(pitch);
+        final float headPosY = (float) (getY() + up * Mth.cos(pitch) + front * Mth.sin(pitch));
+        // drawn with the yaw of the body, which a turning dragon drags behind its own
+        final float yaw = (this.yBodyRot + 90) * Mth.DEG_TO_RAD;
+        final float headPosX = (float) (getX() + flat * Mth.cos(yaw));
+        final float headPosZ = (float) (getZ() + flat * Mth.sin(yaw));
         return this.withLyingHead(headPosX, headPosY, headPosZ);
     }
 
