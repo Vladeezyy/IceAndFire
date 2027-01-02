@@ -55,8 +55,8 @@ public final class DevScene {
     private static final boolean HYDRA_ONLY = "hydra".equals(System.getenv("SCENE_ONLY"));
     private static boolean registeringHydra;
     private static boolean registeringConfig;
-    /** SCENE_ONLY=chains or lying: only the setup, the stage and ChainScene or LyingScene */
-    private static final boolean CHAINS_ONLY = "chains".equals(System.getenv("SCENE_ONLY")) || LyingScene.ONLY;
+    /** SCENE_ONLY=chains, lying or flight: only the setup, the stage and ChainScene, LyingScene or FlightScene */
+    private static final boolean CHAINS_ONLY = "chains".equals(System.getenv("SCENE_ONLY")) || LyingScene.ONLY || FlightScene.ONLY;
     /** SCENE_ONLY=thaumaturge (NeoForge, -Pwith_thaumaturge): only the setup and the Thaumaturge tooltips (ThaumaturgeScene) */
     private static final boolean THAUMATURGE_ONLY = "thaumaturge".equals(System.getenv("SCENE_ONLY"));
     private static boolean registeringThaumaturge;
@@ -138,7 +138,7 @@ public final class DevScene {
         }
         if (CHAINS_ONLY) {
             registeringHydra = true;
-            at(LyingScene.ONLY ? LyingScene.steps(120) : ChainScene.steps(120), mc -> {
+            at(FlightScene.ONLY ? FlightScene.steps(120) : LyingScene.ONLY ? LyingScene.steps(120) : ChainScene.steps(120), mc -> {
                 IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
                 mc.stop();
             });
