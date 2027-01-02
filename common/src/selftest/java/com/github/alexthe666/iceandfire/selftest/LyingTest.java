@@ -37,6 +37,9 @@ class LyingTest {
         double turned;
         int breath;
         int breathBehind;
+        int ticksFront;
+        int noTarget;
+        int otherTarget;
         int bites;
         int otherAttacks;
         int flew;
@@ -174,6 +177,10 @@ class LyingTest {
     }
 
     private static void front(Case c, int tick) {
+        // seen failing once in some ten runs with a dragon that never attacked: what of it stood still
+        c.ticksFront = c.ticksFront == 0 ? c.dragon.tickCount : c.ticksFront;
+        c.noTarget += c.dragon.getTarget() == null ? 1 : 0;
+        c.otherTarget += c.dragon.getTarget() != null && c.dragon.getTarget() != c.target ? 1 : 0;
         if (c.dragon.getTarget() == null) {
             c.dragon.setTarget(c.target);
         }
@@ -192,7 +199,8 @@ class LyingTest {
         SelfTest.check(c.name + " dragon lies where it is", c.moved < 0.3 && c.turned < 1 && c.flew == 0, String.format("moved %.2f, turned %.1f, flew %d", c.moved, c.turned, c.flew));
         SelfTest.check(c.name + " dragon breathes at what is in front of it", c.breath > 20 && c.target.getHealth() < c.healthFront - 15, c.breath + " ticks, health " + c.healthFront + " to " + c.target.getHealth()
                 + (c.breath > 20 ? "" : ", sleeping " + c.dragon.isSleeping() + ", target " + c.dragon.getTarget() + ", in front " + c.dragon.isInFrontOfLying(c.target) + ", attack " + c.dragon.groundAttack
-                + ", breathing " + c.dragon.isBreathingFire() + ", sees it " + c.dragon.hasLineOfSight(c.target) + ", animation tick " + c.dragon.getAnimationTick()));
+                + ", breathing " + c.dragon.isBreathingFire() + ", sees it " + c.dragon.hasLineOfSight(c.target) + ", animation tick " + c.dragon.getAnimationTick()
+                + ", ticked " + (c.dragon.tickCount - c.ticksFront) + ", without a target " + c.noTarget + ", at another " + c.otherTarget));
         SelfTest.check(c.name + " dragon breathes from the ground", c.mouthLow > 0 && c.mouthHigh < 0.35 * size && c.mouthNear > 1.6 * size, String.format("mouth %.2f to %.2f high, %.2f away, size %.2f", c.mouthLow, c.mouthHigh, c.mouthNear, size));
         c.target.setPos(c.middle.getX() + 14.5, c.middle.getY(), c.middle.getZ() + 0.5);
     }
