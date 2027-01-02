@@ -515,3 +515,17 @@ CustomCollisionsNavigator), spawn biome configs, CustomToolMaterial, CitadelItem
 - The settings screen and the random ticks (the two "Unreleased" sections of 2026-12-27 and 2027-01-01).
 - 26.3 only, #14: with Improved Transparency the game crashed when a ghost or a cracked stone statue was drawn, their render types had
   no pipelines for that mode. Now they have (`IafRenderType`), checked by the client scene `OitScene` (commit 430b3e7d).
+- Released on GitHub (pre-releases `v2.1.13-beta.21+<mc>`) and CurseForge, files 10830853, 10830856, 10830868, 10830876, 10830880,
+  10830881, 10830883, 10830885, 10830889, 10830897, 10830911, 10830912 (Fabric then NeoForge, 1.21.1 to 26.4.1).
+- CI of 1.21.1 was green on the second try: the "ice dragon breathes at what is in front of it" check of `LyingTest` failed once, the dragon
+  never attacked in those 160 ticks. Cause unknown; the check now says whether it ticked and what it aimed at.
+
+## Unreleased: the breath of a flying dragon leaves its mouth (2027-01-02, every version)
+
+- Diving, the flame started above the head, climbing below it, up to 0.9 of a model's block (some 4 blocks for a big dragon). The
+  renderer turns the whole dragon by its pitch around its feet, `getHeadPosition` of the original only raised or lowered the point a
+  little, and took the dragon's own yaw while the model is drawn with the body's. Now the point is turned the same way.
+  Level or standing nothing changes, apart from 0.2 further forward in hovering flight.
+- The same point is where the breath hits from, where the lightning bolt starts and where a dragon picks up food.
+- Tests: `SCENE_ONLY=flight tools/scenetest.sh` (`FlightScene`): four air poses at six pitches and live dragons of three kinds in all six
+  versions: 0.05 to 0.11 apart (0.76 to 0.89 with the old formula, where the scene fails).
